@@ -101,3 +101,24 @@ Eftersom databasen redan fanns används "database first". Klasserna har namn uta
 - ISBN är primärnyckel, så den går inte att ändra efter att boken har skapats.
 - Böcker och kunder som finns med i ordrar går inte att ta bort, eftersom orderhistoriken annars skulle försvinna.
 - Det är en Windows-app. Fönstret anpassar sig när man gör det mindre, men appen går inte att köra på mobil.
+
+## Inloggning till Personal & administration
+
+Administrationsdelen kräver inloggning med ett personalkonto. Kontona skapas av skriptet `database/01-uppgradering.sql`, som behöver köras en gång efter att databasen har återställts från `database/BookVerseDB.bak`.
+
+**Så loggar man in**
+
+1. Starta appen (öppna `BookVerse.App.slnx` och tryck F5).
+2. Klicka på **Personal & administration** uppe till höger.
+3. Skriv användarnamn eller anställnings-ID och lösenord.
+4. Klicka på **Logga in**.
+
+**Testkonton**
+
+| Roll | Användarnamn (eller ID) | Lösenord |
+|---|---|---|
+| Administratör | `anna.lindqvist` (ID `1`) | `Admin123!` |
+| Personal | `ahmed.karimi` (ID `6`) | `Personal123!` |
+
+- **Administratör** ser alla sidor: Översikt, Försäljningsrapport, Bokhantering, Lager, Ordrar och Kunder.
+- **Personal** ser bara Översikt, Lager, Ordrar och Kunder. Bokhantering och Försäljningsrapport är dolda.

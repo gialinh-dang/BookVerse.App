@@ -1,9 +1,19 @@
-﻿<Application x:Class="BookVerse.App.App"
+<Application x:Class="BookVerse.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:BookVerse.App"
-             StartupUri="MainWindow.xaml">
+             xmlns:conv="clr-namespace:BookVerse.App.Converters">
     <Application.Resources>
-         
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/Heritage.xaml" />
+                <ResourceDictionary Source="Themes/Store.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:InverseBoolConverter x:Key="InverseBool" />
+            <conv:BoolToVisibilityConverter x:Key="BoolToVisibility" />
+            <conv:CountToVisibilityConverter x:Key="CountToVisibility" />
+            <conv:StringToVisibilityConverter x:Key="StringToVisibility" />
+            <conv:NullToVisibilityConverter x:Key="NullToVisibility" />
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

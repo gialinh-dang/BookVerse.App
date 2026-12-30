@@ -1,0 +1,144 @@
+<UserControl x:Class="BookVerse.App.Views.SalesReportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:SalesReportViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Nyckeltal -->
+            <UniformGrid Rows="1" Columns="4" Margin="-8,0,-8,16">
+                <Border Style="{StaticResource Card}" Margin="8,0" Background="{StaticResource ForestBrush}" BorderBrush="{StaticResource ForestBrush}">
+                    <StackPanel>
+                        <TextBlock Text="INTÄKTER" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding Report.Intakter, StringFormat={}{0:N0} kr, FallbackValue='–'}" Style="{StaticResource StatNumber}" Foreground="{StaticResource IvoryBrush}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0">
+                    <StackPanel>
+                        <TextBlock Text="ORDRAR" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding Report.AntalOrdrar, FallbackValue='–'}" Style="{StaticResource StatNumber}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0">
+                    <StackPanel>
+                        <TextBlock Text="SÅLDA BÖCKER" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding Report.SaldaBocker, FallbackValue='–'}" Style="{StaticResource StatNumber}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8,0">
+                    <StackPanel>
+                        <TextBlock Text="SNITT PER ORDER" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding Report.SnittPerOrder, StringFormat={}{0:N0} kr, FallbackValue='–'}" Style="{StaticResource StatNumber}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Intäkter per månad -->
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="Uppdatera" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" VerticalAlignment="Top" />
+                        <StackPanel>
+                            <TextBlock Text="Intäkter per månad" Style="{StaticResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="De senaste 12 månaderna" Style="{StaticResource Muted}" Margin="0,0,0,10" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding PerManad}" Height="210">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel VerticalAlignment="Bottom">
+                                    <TextBlock Text="{Binding Varde, StringFormat={}{0:N0}}" FontSize="10" HorizontalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                                    <Border Height="{Binding Langd}" Width="30" Background="{StaticResource MossBrush}" CornerRadius="3,3,0,0" Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding Etikett}" FontSize="11" HorizontalAlignment="Center" Margin="0,6,0,0" Foreground="{StaticResource WalnutBrush}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Grid Margin="0,16,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <!-- Per butik -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Intäkter per butik" Style="{StaticResource SectionTitle}" />
+                            <ItemsControl ItemsSource="{Binding PerButik}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,6">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding Etikett}" Width="160" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Varde, StringFormat={}{0:N0} kr}" Width="100" TextAlignment="Right" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Width="{Binding Langd}" Height="18" Background="{StaticResource MossBrush}" CornerRadius="0,3,3,0" HorizontalAlignment="Left" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Vyn FörsäljningPerKanal -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Försäljning per kanal" Style="{StaticResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="Från databasvyn FörsäljningPerKanal" Style="{StaticResource Muted}" Margin="0,0,0,10" />
+                            <DataGrid ItemsSource="{Binding PerKanal}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Kanal" Binding="{Binding Ordertyp}" Width="*" />
+                                    <DataGridTextColumn Header="Ordrar" Binding="{Binding AntalOrdrar}" Width="70" />
+                                    <DataGridTextColumn Header="Sålda" Binding="{Binding SåldaBöcker}" Width="70" />
+                                    <DataGridTextColumn Header="Intäkter" Binding="{Binding Intäkter, StringFormat={}{0:N0} kr}" Width="100" />
+                                    <DataGridTextColumn Header="Snitt" Binding="{Binding SnittPerOrder, StringFormat={}{0:N0} kr}" Width="90" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <!-- Topplista -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Topplista – mest sålda böcker" Style="{StaticResource SectionTitle}" />
+                            <DataGrid ItemsSource="{Binding Topplista}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="#" Binding="{Binding Placering}" Width="40" />
+                                    <DataGridTextColumn Header="Titel" Binding="{Binding Titel}" Width="*" />
+                                    <DataGridTextColumn Header="Sålda" Binding="{Binding Antal}" Width="70" />
+                                    <DataGridTextColumn Header="Intäkt" Binding="{Binding Intakt, StringFormat={}{0:N0} kr}" Width="100" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Vyn TitlarPerFörfattare -->
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Titlar per författare" Style="{StaticResource SectionTitle}" Margin="0" />
+                            <TextBlock Text="Från databasvyn TitlarPerFörfattare" Style="{StaticResource Muted}" Margin="0,0,0,10" />
+                            <DataGrid ItemsSource="{Binding PerForfattare}" MaxHeight="320">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Författare" Binding="{Binding Namn}" Width="*" />
+                                    <DataGridTextColumn Header="Ålder" Binding="{Binding Ålder}" Width="60" />
+                                    <DataGridTextColumn Header="Titlar" Binding="{Binding Titlar}" Width="60" />
+                                    <DataGridTextColumn Header="Lagervärde" Binding="{Binding Lagervärde, StringFormat={}{0:N0} kr}" Width="110" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

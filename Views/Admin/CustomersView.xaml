@@ -1,0 +1,101 @@
+<UserControl x:Class="BookVerse.App.Views.CustomersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CustomersViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="380" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Style="{StaticResource SearchBox}" Tag="Sök namn eller e-post…" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Grid.Column="2" Content="Uppdatera" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Command="{Binding RefreshCommand}" />
+                <Button Grid.Column="3" Style="{StaticResource ForestButton}" Command="{Binding NewCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" Margin="0,2,8,0" />
+                        <TextBlock Text="Ny kund" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+            <DataGrid ItemsSource="{Binding RowsView}" SelectedItem="{Binding SelectedRow}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Namn" Binding="{Binding Kund.FullName}" Width="*" />
+                    <DataGridTextColumn Header="E-post" Binding="{Binding Kund.Epost}" Width="1.3*" />
+                    <DataGridTextColumn Header="Telefon" Binding="{Binding Kund.Telefon}" Width="120" />
+                    <DataGridTextColumn Header="Kund sedan" Binding="{Binding Kund.Registreringsdatum, StringFormat={}{0:yyyy-MM-dd}}" Width="100" />
+                    <DataGridTextColumn Header="Ordrar" Binding="{Binding AntalOrdrar}" Width="70" />
+                    <DataGridTextColumn Header="Köpt för" Binding="{Binding TotaltKopt, StringFormat={}{0:N0} kr}" Width="100" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Grid>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="250"
+                            Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                    <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{StaticResource BrassBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Ingen kund vald" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                    <TextBlock Text="Välj en kund i listan eller klicka på ”Ny kund”." Style="{StaticResource Muted}" TextAlignment="Center" />
+                </StackPanel>
+
+                <DockPanel Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVisibility}}">
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                        <Button DockPanel.Dock="Left" Content="Ta bort" Style="{StaticResource DangerButton}" Command="{Binding DeleteCommand}"
+                                Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Avbryt" Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Command="{Binding CancelCommand}" />
+                            <Button Content="Spara" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" MinWidth="90" />
+                        </StackPanel>
+                    </DockPanel>
+                    <StackPanel>
+                        <TextBlock Text="KUND" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding EditorTitle}" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="Förnamn *" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding Fornamn, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+                        <TextBlock Text="Efternamn *" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Efternamn, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+                        <TextBlock Text="E-post *" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Epost, UpdateSourceTrigger=PropertyChanged}" MaxLength="254" />
+                        <TextBlock Text="Telefon" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Telefon, UpdateSourceTrigger=PropertyChanged}" MaxLength="25" />
+
+                        <Border Style="{StaticResource ErrorPanel}" Visibility="{Binding Errors.Count, Converter={StaticResource CountToVisibility}}">
+                            <ItemsControl ItemsSource="{Binding Errors}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding StringFormat='• {0}'}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+
+                        <Border Background="{StaticResource IvoryBrush}" CornerRadius="4" Padding="12" Margin="0,16,0,0"
+                                Visibility="{Binding SelectedRow, Converter={StaticResource NullToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Muted}">
+                                    <Run Text="Ordrar: " /><Run Text="{Binding SelectedRow.AntalOrdrar, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <TextBlock Style="{StaticResource Muted}">
+                                    <Run Text="Köpt för: " /><Run Text="{Binding SelectedRow.TotaltKopt, Mode=OneWay, StringFormat={}{0:N2} kr}" FontWeight="SemiBold" />
+                                </TextBlock>
+                                <TextBlock Text="Kunder med ordrar kan inte tas bort (orderhistoriken sparas)." Style="{StaticResource Muted}" FontSize="11" Margin="0,4,0,0" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </DockPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,43 @@
+<UserControl x:Class="BookVerse.App.Views.BookManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:BookManagementViewModel}">
+    <UserControl.Resources>
+        <Style TargetType="TabItem">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="Bd" Padding="18,8" Margin="0,0,6,0" BorderThickness="0,0,0,2" BorderBrush="Transparent" Cursor="Hand">
+                            <ContentPresenter x:Name="Content" ContentSource="Header" TextElement.Foreground="{StaticResource MutedBrush}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+                                <Setter TargetName="Content" Property="TextElement.Foreground" Value="{StaticResource ForestBrush}" />
+                                <Setter TargetName="Content" Property="TextElement.FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <DockPanel>
+        <TextBlock DockPanel.Dock="Bottom" FontSize="12" Foreground="{StaticResource SuccessBrush}" Margin="0,8,0,0">
+            <Run Text="{Binding Books.StatusMessage, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Authors.StatusMessage, Mode=OneWay}" />
+        </TextBlock>
+        <TabControl SelectedIndex="{Binding SelectedTabIndex}" Background="Transparent" BorderThickness="0" Padding="0,14,0,0">
+            <TabItem Header="Titlar">
+                <ContentControl Content="{Binding Books}" Focusable="False" />
+            </TabItem>
+            <TabItem Header="Författare">
+                <ContentControl Content="{Binding Authors}" Focusable="False" />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

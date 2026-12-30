@@ -1,0 +1,175 @@
+<UserControl x:Class="BookVerse.App.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:InventoryViewModel}"
+             d:DesignWidth="1100" d:DesignHeight="640">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="330" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ Vänster: butikens lager ============ -->
+        <DockPanel>
+            <!-- Verktygsrad -->
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Butik" Style="{StaticResource FieldLabel}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Butiker}" SelectedItem="{Binding SelectedButik}"
+                          DisplayMemberPath="Butiksnamn" />
+                <TextBox Grid.Column="3" Style="{StaticResource SearchBox}" Tag="Sök titel, författare, ISBN…"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Grid.Column="4" Content="Uppdatera" Style="{StaticResource SecondaryButton}" Margin="10,0,0,0"
+                        Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <!-- Summering -->
+            <UniformGrid DockPanel.Dock="Top" Rows="1" Columns="3" Margin="-6,0,-6,14">
+                <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="TITLAR" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding TotalTitlar}" Style="{StaticResource StatNumber}" FontSize="26" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="EXEMPLAR" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding TotalExemplar, StringFormat={}{0:N0}}" Style="{StaticResource StatNumber}" FontSize="26" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
+                    <StackPanel>
+                        <TextBlock Text="LAGERVÄRDE" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="{Binding TotalVarde, StringFormat={}{0:N0} kr}" Style="{StaticResource StatNumber}" FontSize="26" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Tabell -->
+            <Grid>
+                <DataGrid x:Name="InventoryGrid" ItemsSource="{Binding RowsView}" SelectedItem="{Binding SelectedRow}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Titel" Binding="{Binding Titel}" Width="2*" />
+                        <DataGridTextColumn Header="Författare" Binding="{Binding Forfattare}" Width="1.5*" />
+                        <DataGridTextColumn Header="Format" Binding="{Binding Format}" Width="90" />
+                        <DataGridTextColumn Header="Pris" Binding="{Binding Pris, StringFormat={}{0:N2} kr}" Width="95" />
+                        <DataGridTemplateColumn Header="Status" Width="80" SortMemberPath="Antal">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Badge" CornerRadius="9" Padding="8,1" HorizontalAlignment="Left"
+                                            Background="#E3EDE4">
+                                        <TextBlock x:Name="BadgeText" Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource SuccessBrush}" />
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Status}" Value="Lågt">
+                                            <Setter TargetName="Badge" Property="Background" Value="{StaticResource BrassSoftBrush}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{StaticResource WarningBrush}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding Status}" Value="Slut">
+                                            <Setter TargetName="Badge" Property="Background" Value="{StaticResource DangerSoftBrush}" />
+                                            <Setter TargetName="BadgeText" Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTemplateColumn Header="Antal" Width="150" SortMemberPath="Antal">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="−" Style="{StaticResource IconButton}" ToolTip="Minska med 1"
+                                                Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" />
+                                        <TextBlock Text="{Binding Antal}" Width="40" TextAlignment="Center" VerticalAlignment="Center"
+                                                   FontWeight="SemiBold" />
+                                        <Button Content="+" Style="{StaticResource IconButton}" ToolTip="Öka med 1"
+                                                Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Värde" Binding="{Binding Lagervarde, StringFormat={}{0:N0} kr}" Width="95" />
+                        <DataGridTemplateColumn Width="50">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource IconButton}" ToolTip="Ta bort från butiken"
+                                            Foreground="{StaticResource DangerBrush}"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}">
+                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Text="Butiken har inga böcker i lager. Lägg till en bok med formuläret till höger."
+                           Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Visibility="{Binding Rows.Count, Converter={StaticResource CountToVisibility}, ConverterParameter=invert}" />
+            </Grid>
+        </DockPanel>
+
+        <!-- ============ Höger: lägg till bok ============ -->
+        <StackPanel Grid.Column="2">
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="LÄGG TILL I BUTIKEN" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="{Binding SelectedButik.Butiksnamn, FallbackValue='Välj butik'}" Style="{StaticResource SectionTitle}" />
+
+                    <TextBlock Text="Bok ur sortimentet" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding AllBooks}" SelectedItem="{Binding BookToAdd}"
+                              DisplayMemberPath="Display" TextSearch.TextPath="Titel"
+                              IsEditable="True" IsTextSearchEnabled="True" StaysOpenOnEdit="True"
+                              ToolTip="Skriv början av titeln för att söka" />
+                    <TextBlock Text="{Binding BookToAddInfo}" Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                               Visibility="{Binding BookToAddInfo, Converter={StaticResource StringToVisibility}}" />
+
+                    <TextBlock Text="Antal exemplar" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding QuantityToAdd, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" />
+
+                    <Button Content="Lägg till i lager" Style="{StaticResource PrimaryButton}" Margin="0,18,0,0"
+                            Command="{Binding AddCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Flytta mellan butiker med den lagrade proceduren FlyttaBok -->
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="FLYTTA MELLAN BUTIKER" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="{Binding SelectedRow.Titel, FallbackValue='Välj en bok i listan', TargetNullValue='Välj en bok i listan'}"
+                               Style="{StaticResource SectionTitle}" FontSize="18" TextWrapping="Wrap" Margin="0,2,0,6" />
+                    <TextBlock Text="Till butik" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                    <ComboBox ItemsSource="{Binding OtherStores}" SelectedItem="{Binding TransferTarget}" DisplayMemberPath="Butiksnamn" />
+                    <TextBlock Text="Antal" Style="{StaticResource FieldLabel}" />
+                    <TextBox Text="{Binding TransferQuantity, UpdateSourceTrigger=PropertyChanged}" Width="120" HorizontalAlignment="Left" />
+                    <Button Content="Flytta exemplar" Style="{StaticResource ForestButton}" Margin="0,16,0,0" Command="{Binding TransferCommand}" />
+                    <TextBlock Text="Körs med proceduren FlyttaBok i databasen." Style="{StaticResource Muted}" FontSize="11" Margin="0,6,0,0" />
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0" Background="{StaticResource BrassSoftBrush}" BorderBrush="{StaticResource BrassBrush}">
+                <StackPanel>
+                    <TextBlock Text="Tips" Style="{StaticResource SectionTitle}" FontSize="18" Margin="0,0,0,4" />
+                    <TextBlock Style="{StaticResource Muted}" Foreground="{StaticResource WalnutBrush}">
+                        Använd − och + för att justera saldot. Papperskorgen tar bort boken från just den här butiken –
+                        titeln finns kvar i sortimentet. Nya titlar skapas under <Bold>Bokhantering</Bold>.
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </Grid>
+</UserControl>

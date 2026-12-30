@@ -1,0 +1,169 @@
+<UserControl x:Class="BookVerse.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <!-- Hero -->
+            <Border Background="{StaticResource ForestBrush}" Padding="64,52">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="440" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="THE HERITAGE LIBRARY" Style="{StaticResource Eyebrow}" />
+                        <TextBlock FontFamily="{StaticResource HeadingFont}" FontSize="60" Foreground="{StaticResource IvoryBrush}"
+                                   TextWrapping="Wrap" Margin="0,10,0,14" LineHeight="64">
+                            Din nästa berättelse<LineBreak />börjar här.
+                        </TextBlock>
+                        <TextBlock Foreground="#D6D0C2" FontSize="16" TextWrapping="Wrap" MaxWidth="540" LineHeight="24">
+                            Upptäck <Run Text="{Binding TotalTitlar, Mode=OneWay}" /> titlar bland tidlösa berättelser,
+                            omsorgsfullt utvalda böcker och tre bokhandlar i Sverige.
+                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
+                            <Button Content="Utforska samlingen  →" Style="{StaticResource PrimaryButton}" Padding="22,11" Command="{Binding BrowseCommand}" />
+                            <Button Content="Mina beställningar" Style="{StaticResource LightOutlineButton}" Padding="22,11" Margin="12,0,0,0"
+                                    Command="{Binding Shell.NavigateCommand}" CommandParameter="Account" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Dekorativ bokhylla -->
+                    <Grid Grid.Column="1" VerticalAlignment="Bottom" Height="250">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center">
+                            <Border Width="34" Height="190" Background="#703F47" Margin="2,0" CornerRadius="2" />
+                            <Border Width="28" Height="160" Background="{StaticResource BrassBrush}" Margin="2,0" CornerRadius="2" />
+                            <Border Width="42" Height="215" Background="#304D61" Margin="2,0" CornerRadius="2" />
+                            <Border Width="30" Height="175" Background="{StaticResource WalnutBrush}" Margin="2,0" CornerRadius="2" />
+                            <Border Width="36" Height="205" Background="{StaticResource MossBrush}" Margin="2,0" CornerRadius="2" />
+                            <Border Width="26" Height="150" Background="#EFE3C8" Margin="2,0" CornerRadius="2" />
+                            <Border Width="38" Height="185" Background="#91612D" Margin="2,0" CornerRadius="2" />
+                            <Border Width="30" Height="210" Background="#3A584F" Margin="2,0" CornerRadius="2" />
+                            <Border Width="34" Height="170" Background="#703F47" Margin="2,0" CornerRadius="2" />
+                        </StackPanel>
+                        <Border Height="7" Background="{StaticResource WalnutBrush}" VerticalAlignment="Bottom" Margin="10,0,10,-7" />
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Fördelar -->
+            <Border Background="#FFFDF7" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="64,20">
+                <UniformGrid Rows="1" Columns="4">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel><TextBlock Text="Tre bokhandlar" FontWeight="SemiBold" /><TextBlock Text="Göteborg, Stockholm, Malmö" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel><TextBlock Text="Lager i realtid" FontWeight="SemiBold" /><TextBlock Text="Se saldot i varje butik" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel><TextBlock Text="Trygg betalning" FontWeight="SemiBold" /><TextBlock Text="Kort, Swish eller Klarna" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE806;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                        <StackPanel><TextBlock Text="Spåra din order" FontWeight="SemiBold" /><TextBlock Text="Följ leveransen under Mitt konto" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
+                    </StackPanel>
+                </UniformGrid>
+            </Border>
+
+            <StackPanel Margin="64,36,64,44">
+                <!-- Kategorier -->
+                <TextBlock Text="UTFORSKA" Style="{StaticResource Eyebrow}" />
+                <TextBlock Text="Handla efter kategori" Style="{StaticResource PageTitle}" FontSize="32" />
+                <TextBlock Text="Hitta din nästa favorit i våra noga utvalda samlingar." Style="{StaticResource Muted}" Margin="0,0,0,16" />
+                <ItemsControl ItemsSource="{Binding Categories}" ItemsPanel="{StaticResource WrapPanelTemplate}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource CardButton}" Margin="0,0,14,14"
+                                    Command="{Binding DataContext.OpenCategoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <Border Width="172" Height="108" Background="#FFFDF7" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6">
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                        <TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource ForestBrush}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="{Binding Namn}" FontWeight="SemiBold" Margin="0,8,0,0" HorizontalAlignment="Center" />
+                                        <TextBlock Style="{StaticResource Muted}" FontSize="12" HorizontalAlignment="Center">
+                                            <Run Text="{Binding AntalTitlar, Mode=OneWay}" /><Run Text=" titlar  →" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Utvalda böcker -->
+                <DockPanel Margin="0,28,0,16">
+                    <Button DockPanel.Dock="Right" Content="Visa alla böcker  →" Style="{StaticResource LinkButton}" Command="{Binding BrowseCommand}" VerticalAlignment="Bottom" />
+                    <StackPanel>
+                        <TextBlock Text="NYHETER" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="Nyheter i lager" Style="{StaticResource PageTitle}" FontSize="32" />
+                        <TextBlock Text="De senast utgivna titlarna som går att köpa just nu." Style="{StaticResource Muted}" />
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource BookCardTemplate}" ItemsPanel="{StaticResource WrapPanelTemplate}" />
+
+                <!-- Författare -->
+                <TextBlock Text="FÖRFATTARE" Style="{StaticResource Eyebrow}" Margin="0,28,0,0" />
+                <TextBlock Text="Populära författare" Style="{StaticResource PageTitle}" FontSize="32" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding Authors}" ItemsPanel="{StaticResource WrapPanelTemplate}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource CardButton}" Margin="0,0,10,10"
+                                    Command="{Binding DataContext.OpenAuthorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                                <Border Background="#FFFDF7" BorderBrush="{StaticResource BrassBrush}" BorderThickness="1" CornerRadius="18" Padding="16,8">
+                                    <TextBlock>
+                                        <Run Text="{Binding Namn, Mode=OneWay}" FontWeight="SemiBold" Foreground="{StaticResource ForestBrush}" />
+                                        <Run Text="{Binding AntalTitlar, Mode=OneWay, StringFormat='  · {0} titlar'}" Foreground="{StaticResource MutedBrush}" />
+                                    </TextBlock>
+                                </Border>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Om BookVerse och butikerna -->
+                <Border Style="{StaticResource Card}" Margin="0,28,0,0" Padding="32" Background="#FFFDF7">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition Width="40" />
+                            <ColumnDefinition Width="2*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="OM BOOKVERSE" Style="{StaticResource Eyebrow}" />
+                            <TextBlock Text="En bokhandel för alla som älskar berättelser" Style="{StaticResource SectionTitle}" FontSize="28" Margin="0,6,0,10" TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource Muted}" FontSize="14" LineHeight="23">
+                                BookVerse är en svensk bokhandelskedja med tre butiker och en webbutik. Vi samlar
+                                skönlitteratur, barnböcker och facklitteratur på flera språk – och du ser alltid
+                                direkt hur många exemplar som finns i varje butik innan du beställer.
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Våra bokhandlar" Style="{StaticResource SectionTitle}" FontSize="22" />
+                            <ItemsControl ItemsSource="{Binding Butiker}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="0,9">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Butiksnamn}" FontWeight="SemiBold" />
+                                                <TextBlock Style="{StaticResource Muted}" FontSize="12">
+                                                    <Run Text="{Binding Gatuadress, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding Postnummer, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding Stad, Mode=OneWay}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

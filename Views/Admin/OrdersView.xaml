@@ -1,0 +1,133 @@
+<UserControl x:Class="BookVerse.App.Views.OrdersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:OrdersViewModel}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="400" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ Lista ============ -->
+        <DockPanel>
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="250" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="160" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="130" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox Style="{StaticResource SearchBox}" Tag="Ordernr, kund eller butik…" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                <ComboBox Grid.Column="2" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusFilter}" />
+                <ComboBox Grid.Column="4" ItemsSource="{Binding TypOptions}" SelectedItem="{Binding TypFilter}" />
+                <Button Grid.Column="6" Content="Uppdatera" Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCommand}" />
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,0">
+                <Run Text="{Binding AntalVisade, Mode=OneWay}" /><Run Text=" ordrar visas · försäljning " /><Run Text="{Binding SummaVisade, Mode=OneWay, StringFormat={}{0:N2} kr}" />
+            </TextBlock>
+
+            <DataGrid ItemsSource="{Binding OrdersView}" SelectedItem="{Binding SelectedOrder}">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Order" Binding="{Binding Id, StringFormat=#{0}}" Width="70" />
+                    <DataGridTextColumn Header="Datum" Binding="{Binding Orderdatum, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="130" />
+                    <DataGridTextColumn Header="Kund" Binding="{Binding KundNamn}" Width="*" />
+                    <DataGridTextColumn Header="Butik" Binding="{Binding Butik.Butiksnamn}" Width="*" />
+                    <DataGridTextColumn Header="Typ" Binding="{Binding Ordertyp}" Width="70" />
+                    <DataGridTextColumn Header="Status" Binding="{Binding Orderstatus}" Width="95" />
+                    <DataGridTextColumn Header="Belopp" Binding="{Binding Summa, StringFormat={}{0:N2} kr}" Width="105" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <!-- ============ Orderdetaljer ============ -->
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <Grid>
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="260"
+                            Visibility="{Binding SelectedOrder, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}">
+                    <TextBlock Text="&#xE14C;" FontFamily="Segoe MDL2 Assets" FontSize="40" Foreground="{StaticResource BrassBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Text="Ingen order vald" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                    <TextBlock Text="Välj en order i listan för att se rader, betalning och leverans." Style="{StaticResource Muted}" TextAlignment="Center" />
+                </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding SelectedOrder, Converter={StaticResource NullToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="ORDER" Style="{StaticResource Eyebrow}" />
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding SelectedOrder.Orderstatus}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource SuccessBrush}" />
+                            </Border>
+                            <TextBlock Style="{StaticResource SectionTitle}" Margin="0"><Run Text="Order #" /><Run Text="{Binding SelectedOrder.Id, Mode=OneWay}" /></TextBlock>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,6,0,0">
+                            <Run Text="{Binding SelectedOrder.KundNamn, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding SelectedOrder.Kund.Epost, Mode=OneWay}" />
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Muted}">
+                            <Run Text="{Binding SelectedOrder.Ordertyp, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedOrder.Butik.Butiksnamn, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedOrder.Orderdatum, Mode=OneWay, StringFormat={}{0:yyyy-MM-dd HH:mm}}" />
+                        </TextBlock>
+
+                        <TextBlock Text="Böcker" Style="{StaticResource FieldLabel}" />
+                        <ItemsControl ItemsSource="{Binding SelectedOrder.Rader}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,3">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Radsumma, StringFormat={}{0:N2} kr}" />
+                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Antal, Mode=OneWay}" /><Run Text=" × " /><Run Text="{Binding Bok.Titel, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,6" />
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding SelectedOrder.Summa, StringFormat={}{0:N2} kr}" FontWeight="Bold" />
+                            <TextBlock Text="Totalt" FontWeight="Bold" />
+                        </DockPanel>
+
+                        <TextBlock Text="Betalning" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="{Binding SelectedOrder.BetalningText}" />
+                        <TextBlock Style="{StaticResource Muted}">
+                            <Run Text="Referens: " /><Run Text="{Binding SelectedOrder.Betalning.Referensnummer, Mode=OneWay, TargetNullValue='–'}" />
+                        </TextBlock>
+
+                        <TextBlock Text="Leverans" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Text="Ingen leverans (köpt i butik)" Style="{StaticResource Muted}"
+                                   Visibility="{Binding SelectedOrder.Leverans, Converter={StaticResource NullToVisibility}, ConverterParameter=invert}" />
+                        <StackPanel Visibility="{Binding SelectedOrder.Leverans, Converter={StaticResource NullToVisibility}}">
+                            <TextBlock>
+                                <Run Text="{Binding SelectedOrder.Leverans.Transportor, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding SelectedOrder.Leverans.Leveransstatus, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Muted}">
+                                <Run Text="{Binding SelectedOrder.Leverans.Leveransadress, Mode=OneWay}" /><Run Text=", " /><Run Text="{Binding SelectedOrder.Leverans.Postnummer, Mode=OneWay}" /><Run Text=" " /><Run Text="{Binding SelectedOrder.Leverans.Stad, Mode=OneWay}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Muted}">
+                                <Run Text="Spårning: " /><Run Text="{Binding SelectedOrder.Leverans.Sparningsnummer, Mode=OneWay, TargetNullValue='–'}" />
+                            </TextBlock>
+                            <TextBlock Style="{StaticResource Muted}">
+                                <Run Text="Skickad: " /><Run Text="{Binding SelectedOrder.Leverans.SkickadDatum, Mode=OneWay, StringFormat={}{0:yyyy-MM-dd}, TargetNullValue='–'}" />
+                                <Run Text="  ·  Levererad: " /><Run Text="{Binding SelectedOrder.Leverans.LevereradDatum, Mode=OneWay, StringFormat={}{0:yyyy-MM-dd}, TargetNullValue='–'}" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <TextBlock Text="Ändra status" Style="{StaticResource FieldLabel}" Margin="0,20,0,4" />
+                        <DockPanel IsEnabled="{Binding CanChangeStatus}">
+                            <Button DockPanel.Dock="Right" Content="Spara" Style="{StaticResource PrimaryButton}" Margin="10,0,0,0" Command="{Binding UpdateStatusCommand}" />
+                            <ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding NewStatus}" />
+                        </DockPanel>
+                        <TextBlock Text="Slutförda och avbrutna ordrar är låsta." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0"
+                                   Visibility="{Binding CanChangeStatus, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

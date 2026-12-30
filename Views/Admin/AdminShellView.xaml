@@ -31,12 +31,14 @@
                     <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" IsChecked="True" Command="{Binding NavigateCommand}" CommandParameter="Dashboard">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" /><TextBlock Text="Översikt" /></StackPanel>
                     </RadioButton>
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" Command="{Binding NavigateCommand}" CommandParameter="Report">
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" Command="{Binding NavigateCommand}" CommandParameter="Report"
+                                 Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" /><TextBlock Text="Försäljningsrapport" /></StackPanel>
                     </RadioButton>
 
                     <TextBlock Text="SORTIMENT" Style="{StaticResource Eyebrow}" Margin="26,16,0,6" />
-                    <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" Command="{Binding NavigateCommand}" CommandParameter="Books">
+                    <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" Command="{Binding NavigateCommand}" CommandParameter="Books"
+                                 Visibility="{Binding IsAdmin, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8F1;" FontFamily="Segoe MDL2 Assets" Margin="0,2,14,0" /><TextBlock Text="Bokhantering" /></StackPanel>
                     </RadioButton>
                     <RadioButton Style="{StaticResource NavButton}" GroupName="AdminNav" Command="{Binding NavigateCommand}" CommandParameter="Inventory">
@@ -53,6 +55,23 @@
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom" Margin="26,0,20,22">
+                    <!-- Inloggad anställd -->
+                    <Border Background="{StaticResource NavHoverBrush}" CornerRadius="6" Padding="14,12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" Foreground="{StaticResource BrassBrush}" Margin="0,2,8,0" />
+                                <TextBlock Text="{Binding UserName}" Foreground="{StaticResource IvoryBrush}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding RoleText}" FontSize="11" Foreground="{StaticResource BrassBrush}" Margin="0,4,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StoreText}" FontSize="11" Foreground="#9FB3A6" Margin="0,2,0,0" TextWrapping="Wrap" />
+                            <Button Style="{StaticResource LightOutlineButton}" Margin="0,10,0,0" Command="{Binding LogoutCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE7E8;" FontFamily="Segoe MDL2 Assets" Margin="0,2,8,0" />
+                                    <TextBlock Text="Logga ut" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                     <Button Content="←  Till bokhandeln" Style="{StaticResource LightOutlineButton}" Command="{Binding BackToStoreCommand}" Margin="0,0,0,16" />
                     <Border Height="1" Background="{StaticResource MossBrush}" Margin="0,0,0,12" />
                     <TextBlock Text="BookVerseDB · SQL Server" FontSize="11" Foreground="#9FB3A6" />

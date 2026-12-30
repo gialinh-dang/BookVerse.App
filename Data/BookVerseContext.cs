@@ -144,5 +144,8 @@ public partial class BookVerseContext : DbContext
 
         // Kunder, Ordrar, OrderDetaljer, Betalningar, Leveranser (se BookVerseContext.Sales.cs)
         ConfigureSales(modelBuilder);
+
+        // Anställda och Personalkonton (se BookVerseContext.Staff.cs)
+        ConfigureStaff(modelBuilder);
     }
 }

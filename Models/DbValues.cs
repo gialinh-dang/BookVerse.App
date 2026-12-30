@@ -45,4 +45,8 @@ public static class DbValues
     public const string LeveransReturnerad = "Returnerad";
 
     public static readonly string[] Transportorer = { "PostNord", "DHL", "Budbee" };
+
+    // CK_Personalkonton_Roll
+    public const string RollPersonal = "Personal";
+    public const string RollAdmin = "Administratör";
 }

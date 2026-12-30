@@ -14,6 +14,12 @@
             <conv:CountToVisibilityConverter x:Key="CountToVisibility" />
             <conv:StringToVisibilityConverter x:Key="StringToVisibility" />
             <conv:NullToVisibilityConverter x:Key="NullToVisibility" />
+
+            <!-- Uppgradering: responsiv layout och aktiv menyknapp -->
+            <conv:BreakpointConverter x:Key="Breakpoint" />
+            <conv:ColumnsForWidthConverter x:Key="ColumnsForWidth" />
+            <conv:ActiveTagConverter x:Key="ActiveTag" />
+            <conv:ActiveTagMultiConverter x:Key="ActiveTagMulti" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

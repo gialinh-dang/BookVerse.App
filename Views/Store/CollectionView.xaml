@@ -5,69 +5,68 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CollectionViewModel}">
-    <DockPanel>
-        <!-- Sidhuvud -->
-        <Border DockPanel.Dock="Top" Background="#EFE6D4" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="48,26">
-            <StackPanel>
-                <TextBlock Text="BOKSAMLING" Style="{StaticResource Eyebrow}" />
-                <TextBlock Text="Alla böcker" Style="{StaticResource PageTitle}" FontSize="44" />
-                <TextBlock Style="{StaticResource Muted}">
-                    <Run Text="{Binding ResultCount, Mode=OneWay}" /><Run Text=" böcker matchar din sökning" />
-                </TextBlock>
-            </StackPanel>
-        </Border>
-
-        <Grid Margin="48,24,48,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="260" />
-                <ColumnDefinition Width="28" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <!-- Filterpanel -->
-            <Border Style="{StaticResource Card}" VerticalAlignment="Top" Background="#FFFDF7">
+    <!--
+        Punkt 10: filtren ligger i en rad ovanför böckerna och radbryts i ett smalt fönster.
+        Bokrutnätet räknar själv ut antal kolumner (1–5) utifrån bredden.
+    -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <!-- Sidhuvud -->
+            <Border Background="#EFE6D4" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1"
+                    Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,26|20,20'}">
                 <StackPanel>
-                    <TextBlock Text="Filtrera" Style="{StaticResource SectionTitle}" />
-
-                    <TextBlock Text="Sök" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
-                    <TextBox Style="{StaticResource SearchBox}" Tag="Titel, författare, ISBN"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-
-                    <TextBlock Text="Språk" Style="{StaticResource FieldLabel}" />
-                    <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
-
-                    <TextBlock Text="Kategori" Style="{StaticResource FieldLabel}" />
-                    <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
-
-                    <TextBlock Text="Pris (kr)" Style="{StaticResource FieldLabel}" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Text="{Binding MinPrisText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Lägsta pris" />
-                        <TextBlock Grid.Column="1" Text="–" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        <TextBox Grid.Column="2" Text="{Binding MaxPrisText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Högsta pris" />
-                    </Grid>
-
-                    <CheckBox Content="Visa bara böcker i lager" IsChecked="{Binding OnlyInStock}" Margin="0,14,0,0" />
-
-                    <TextBlock Text="Sortera" Style="{StaticResource FieldLabel}" />
-                    <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" />
-
-                    <Button Content="Rensa filter" Style="{StaticResource SecondaryButton}" Margin="0,18,0,0" Command="{Binding ClearFiltersCommand}" />
+                    <TextBlock Text="BOKSAMLING" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="Alla böcker" Style="{StaticResource PageTitle}" FontSize="44" />
+                    <TextBlock Style="{StaticResource Muted}">
+                        <Run Text="{Binding ResultCount, Mode=OneWay}" /><Run Text=" böcker matchar din sökning" />
+                    </TextBlock>
                 </StackPanel>
             </Border>
 
-            <!-- Resultat -->
-            <Grid Grid.Column="2">
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
-                    <ItemsControl ItemsSource="{Binding BooksView}" ItemTemplate="{StaticResource BookCardTemplate}"
-                                  ItemsPanel="{StaticResource BookGridPanel}" Margin="0,0,0,24" />
-                </ScrollViewer>
-                <TextBlock Text="Inga böcker matchar din sökning. Prova att rensa filtren."
-                           Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"
+            <StackPanel Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,24,32,40|16,16,0,32'}">
+                <!-- Filter -->
+                <Border Style="{StaticResource Card}" Background="#FFFDF7" Margin="0,0,16,20">
+                    <WrapPanel>
+                        <StackPanel Width="250" Margin="0,0,18,8">
+                            <TextBlock Text="Sök" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <TextBox Style="{StaticResource SearchBox}" Tag="Titel, författare, ISBN"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                        <StackPanel Width="150" Margin="0,0,18,8">
+                            <TextBlock Text="Språk" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" />
+                        </StackPanel>
+                        <StackPanel Width="180" Margin="0,0,18,8">
+                            <TextBlock Text="Kategori" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" />
+                        </StackPanel>
+                        <StackPanel Width="190" Margin="0,0,18,8">
+                            <TextBlock Text="Pris (kr)" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" /><ColumnDefinition Width="20" /><ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Text="{Binding MinPrisText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Lägsta pris" />
+                                <TextBlock Grid.Column="1" Text="–" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="2" Text="{Binding MaxPrisText, UpdateSourceTrigger=PropertyChanged}" ToolTip="Högsta pris" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel Width="170" Margin="0,0,18,8">
+                            <TextBlock Text="Sortera" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                            <ComboBox ItemsSource="{Binding SortOptions}" SelectedItem="{Binding SelectedSort}" />
+                        </StackPanel>
+                        <CheckBox Content="Bara böcker i lager" IsChecked="{Binding OnlyInStock}" VerticalAlignment="Bottom" Margin="0,0,18,14" />
+                        <Button Content="Rensa filter" Style="{StaticResource SecondaryButton}" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                                Command="{Binding ClearFiltersCommand}" />
+                    </WrapPanel>
+                </Border>
+
+                <!-- Resultat -->
+                <ItemsControl ItemsSource="{Binding BooksView}" ItemTemplate="{StaticResource BookCardTemplate}"
+                              ItemsPanel="{StaticResource BookGridPanel}" />
+                <TextBlock Text="Inga böcker matchar din sökning. Prova att rensa filtren." Style="{StaticResource Muted}" Margin="0,24"
                            Visibility="{Binding ResultCount, Converter={StaticResource CountToVisibility}, ConverterParameter=invert}" />
-            </Grid>
-        </Grid>
-    </DockPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

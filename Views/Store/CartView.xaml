@@ -5,45 +5,54 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CartViewModel}">
-    <DockPanel>
-        <Border DockPanel.Dock="Top" Background="#EFE6D4" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="48,26">
-            <StackPanel>
-                <TextBlock Text="VARUKORG" Style="{StaticResource Eyebrow}" />
-                <TextBlock Text="Din varukorg" Style="{StaticResource PageTitle}" FontSize="44" />
-            </StackPanel>
-        </Border>
+    <!--
+        Punkt 08: HELA sidan ligger i en ScrollViewer, inga fasta höjder.
+        Brett fönster: varukorg till vänster, kassa till höger. Smalt fönster: kassan hamnar under varukorgen.
+    -->
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <Border Background="#EFE6D4" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1"
+                    Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,26|20,20'}">
+                <StackPanel>
+                    <TextBlock Text="VARUKORG" Style="{StaticResource Eyebrow}" />
+                    <TextBlock Text="Din varukorg" Style="{StaticResource PageTitle}" FontSize="44" />
+                </StackPanel>
+            </Border>
 
-        <Grid Margin="48,24,48,20">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="28" />
-                <ColumnDefinition Width="420" />
-            </Grid.ColumnDefinitions>
+            <Grid Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,24,48,32|20,20,20,32'}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <!-- Varukorgens innehåll -->
-            <Grid>
-                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <!-- ===== Varukorgens innehåll ===== -->
+                <StackPanel VerticalAlignment="Top">
                     <ItemsControl ItemsSource="{Binding Shell.Cart.Items}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Style="{StaticResource Card}" Background="#FFFDF7" Margin="0,0,0,12" Padding="18">
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Foreground="{StaticResource DangerBrush}" ToolTip="Ta bort ur varukorgen"
+                                                VerticalAlignment="Center"
                                                 Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
                                             <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="12" />
                                         </Button>
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Summa, StringFormat={}{0:N2} kr}" Width="110" TextAlignment="Right"
-                                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0" />
-                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Summa, StringFormat={}{0:N2} kr}" MinWidth="96" TextAlignment="Right"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,14,0" />
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
                                             <Button Content="−" Style="{StaticResource IconButton}" ToolTip="Minska antal"
                                                     Command="{Binding DataContext.DecreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                             <TextBlock Text="{Binding Antal}" Width="34" TextAlignment="Center" VerticalAlignment="Center" FontWeight="SemiBold" />
                                             <Button Content="+" Style="{StaticResource IconButton}" ToolTip="Öka antal"
                                                     Command="{Binding DataContext.IncreaseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
                                         </StackPanel>
-                                        <StackPanel VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Titel}" FontFamily="{StaticResource HeadingFont}" FontWeight="SemiBold" FontSize="18" />
-                                            <TextBlock Style="{StaticResource Muted}">
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                            <TextBlock Text="{Binding Titel}" FontFamily="{StaticResource HeadingFont}" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap" />
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap">
                                                 <Run Text="{Binding Forfattare, Mode=OneWay}" /><Run Text="  ·  " /><Run Text="{Binding Pris, Mode=OneWay, StringFormat={}{0:N2} kr/st}" />
                                             </TextBlock>
                                         </StackPanel>
@@ -52,86 +61,106 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
-                </ScrollViewer>
 
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
-                            Visibility="{Binding Shell.Cart.IsEmpty, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="42" Foreground="{StaticResource BrassBrush}" HorizontalAlignment="Center" />
-                    <TextBlock Text="Din varukorg är tom" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,8" />
-                    <Button Content="Utforska böcker" Style="{StaticResource PrimaryButton}" Command="{Binding ContinueShoppingCommand}" />
+                    <StackPanel HorizontalAlignment="Center" Margin="0,40"
+                                Visibility="{Binding Shell.Cart.IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" FontSize="42" Foreground="{StaticResource BrassBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="Din varukorg är tom" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" Margin="0,12,0,8" />
+                        <Button Content="Utforska böcker" Style="{StaticResource PrimaryButton}" Command="{Binding ContinueShoppingCommand}" />
+                    </StackPanel>
                 </StackPanel>
-            </Grid>
 
-            <!-- Kassa -->
-            <Border Grid.Column="2" Style="{StaticResource Card}" Background="#FFFDF7" VerticalAlignment="Top">
-                <StackPanel>
-                    <TextBlock Text="KASSA" Style="{StaticResource Eyebrow}" />
-                    <TextBlock Text="Betalning och leverans" Style="{StaticResource SectionTitle}" />
+                <!-- ===== Kassa: höjden växer med innehållet, knappen nås alltid genom att scrolla ===== -->
+                <Border Style="{StaticResource Card}" Background="#FFFDF7" VerticalAlignment="Top"
+                        Grid.Column="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|1|0'}"
+                        Grid.Row="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|0|1'}"
+                        Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|430|NaN'}"
+                        Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|28,0,0,0|0,20,0,0'}">
+                    <StackPanel>
+                        <TextBlock Text="KASSA" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="Betalning och leverans" Style="{StaticResource SectionTitle}" TextWrapping="Wrap" />
 
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Right" Text="{Binding Shell.Cart.Total, StringFormat={}{0:N2} kr}" FontFamily="{StaticResource HeadingFont}"
-                                   FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource ForestBrush}" />
-                        <TextBlock VerticalAlignment="Center">
-                            <Run Text="Totalt (" /><Run Text="{Binding Shell.Cart.Count, Mode=OneWay}" /><Run Text=" böcker)" />
+                        <DockPanel Margin="0,4,0,0">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding Shell.Cart.Total, StringFormat={}{0:N2} kr}" FontFamily="{StaticResource HeadingFont}"
+                                       FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource ForestBrush}" Margin="12,0,0,0" />
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap">
+                                <Run Text="Totalt (" /><Run Text="{Binding Shell.Cart.Count, Mode=OneWay}" /><Run Text=" böcker)" />
+                            </TextBlock>
+                        </DockPanel>
+                        <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,12" />
+
+                        <!-- Inte inloggad -->
+                        <Border Background="{StaticResource BrassSoftBrush}" BorderBrush="{StaticResource BrassBrush}" BorderThickness="1" CornerRadius="4" Padding="12"
+                                Visibility="{Binding Shell.IsLoggedIn, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
+                            <StackPanel>
+                                <TextBlock Text="Logga in för att beställa" FontWeight="SemiBold" Foreground="{StaticResource WalnutBrush}" />
+                                <Button Content="Logga in eller skapa konto  →" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0"
+                                        Command="{Binding GoToAccountCommand}" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Visibility="{Binding Shell.IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
+                            <Run Text="Beställer som " /><Run Text="{Binding Shell.CurrentCustomer.FullName, Mode=OneWay}" FontWeight="SemiBold" />
                         </TextBlock>
-                    </DockPanel>
-                    <Border Height="1" Background="{StaticResource LineBrush}" Margin="0,12" />
 
-                    <!-- Inte inloggad -->
-                    <Border Background="{StaticResource BrassSoftBrush}" BorderBrush="{StaticResource BrassBrush}" BorderThickness="1" CornerRadius="4" Padding="12"
-                            Visibility="{Binding Shell.IsLoggedIn, Converter={StaticResource BoolToVisibility}, ConverterParameter=invert}">
-                        <StackPanel>
-                            <TextBlock Text="Logga in för att beställa" FontWeight="SemiBold" Foreground="{StaticResource WalnutBrush}" />
-                            <Button Content="Logga in eller skapa konto  →" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Margin="0,6,0,0"
-                                    Command="{Binding GoToAccountCommand}" />
-                        </StackPanel>
-                    </Border>
-                    <TextBlock Style="{StaticResource Muted}" Visibility="{Binding Shell.IsLoggedIn, Converter={StaticResource BoolToVisibility}}">
-                        <Run Text="Beställer som " /><Run Text="{Binding Shell.CurrentCustomer.FullName, Mode=OneWay}" FontWeight="SemiBold" />
-                    </TextBlock>
-
-                    <TextBlock Text="Skickas från butik" Style="{StaticResource FieldLabel}" />
-                    <ComboBox ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore}" DisplayMemberPath="Display" />
-                    <TextBlock Text="Leveransadress" Style="{StaticResource FieldLabel}" />
-                    <TextBox Text="{Binding Adress, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" />
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="120" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Postnummer" Style="{StaticResource FieldLabel}" />
-                            <TextBox Text="{Binding Postnummer, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="Stad" Style="{StaticResource FieldLabel}" />
-                            <TextBox Text="{Binding Stad, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
-                        </StackPanel>
-                    </Grid>
-                    <Grid>
-                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                        <StackPanel>
-                            <TextBlock Text="Leverans" Style="{StaticResource FieldLabel}" />
-                            <ComboBox ItemsSource="{Binding Transportorer}" SelectedItem="{Binding Transportor}" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Text="Betalning" Style="{StaticResource FieldLabel}" />
-                            <ComboBox ItemsSource="{Binding Betalningsmetoder}" SelectedItem="{Binding Betalningsmetod}" />
-                        </StackPanel>
-                    </Grid>
-                    <TextBlock Text="Klarna faktureras – ordern bekräftas när fakturan är betald." Style="{StaticResource Muted}" FontSize="12" Margin="0,6,0,0" />
-
-                    <Border Style="{StaticResource ErrorPanel}" Visibility="{Binding Errors.Count, Converter={StaticResource CountToVisibility}}">
-                        <ItemsControl ItemsSource="{Binding Errors}">
-                            <ItemsControl.ItemTemplate>
+                        <!-- Butik: lång text radbryts i stället för att klippas -->
+                        <TextBlock Text="Skickas från butik" Style="{StaticResource FieldLabel}" />
+                        <ComboBox ItemsSource="{Binding Stores}" SelectedItem="{Binding SelectedStore}">
+                            <ComboBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding StringFormat='• {0}'}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Display}" TextWrapping="Wrap" />
                                 </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </Border>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
 
-                    <Button Content="Slutför beställning" Style="{StaticResource PrimaryButton}" Padding="16,12" Margin="0,18,0,0" Command="{Binding CheckoutCommand}" />
-                    <TextBlock Text="Demo: ingen riktig betalning genomförs." Style="{StaticResource Muted}" FontSize="11" HorizontalAlignment="Center" Margin="0,8,0,0" />
-                </StackPanel>
-            </Border>
-        </Grid>
-    </DockPanel>
+                        <TextBlock Text="Leveransadress" Style="{StaticResource FieldLabel}" />
+                        <TextBox Text="{Binding Adress, UpdateSourceTrigger=PropertyChanged}" MaxLength="200" />
+
+                        <!-- Postnummer och stad: bredvid varandra, radbryts om det blir trångt -->
+                        <WrapPanel>
+                            <StackPanel Width="130" Margin="0,0,12,0">
+                                <TextBlock Text="Postnummer" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Postnummer, UpdateSourceTrigger=PropertyChanged}" MaxLength="6" />
+                            </StackPanel>
+                            <StackPanel Width="220">
+                                <TextBlock Text="Stad" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding Stad, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" />
+                            </StackPanel>
+                        </WrapPanel>
+
+                        <WrapPanel>
+                            <StackPanel Width="170" Margin="0,0,12,0">
+                                <TextBlock Text="Leverans" Style="{StaticResource FieldLabel}" />
+                                <ComboBox ItemsSource="{Binding Transportorer}" SelectedItem="{Binding Transportor}" />
+                            </StackPanel>
+                            <StackPanel Width="180">
+                                <TextBlock Text="Betalning" Style="{StaticResource FieldLabel}" />
+                                <ComboBox ItemsSource="{Binding Betalningsmetoder}" SelectedItem="{Binding Betalningsmetod}" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="Klarna faktureras – ordern bekräftas när fakturan är betald." Style="{StaticResource Muted}"
+                                   FontSize="12" Margin="0,8,0,0" TextWrapping="Wrap" />
+
+                        <!-- Felmeddelanden direkt ovanför knappen (punkt 08) -->
+                        <Border Style="{StaticResource ErrorPanel}" Visibility="{Binding Errors.Count, Converter={StaticResource CountToVisibility}}">
+                            <StackPanel>
+                                <TextBlock Text="Kontrollera följande:" FontWeight="SemiBold" Foreground="{StaticResource DangerBrush}" Margin="0,0,0,4" />
+                                <ItemsControl ItemsSource="{Binding Errors}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding StringFormat='• {0}'}" Foreground="{StaticResource DangerBrush}" TextWrapping="Wrap" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="Slutför beställning" Style="{StaticResource PrimaryButton}" Padding="16,13" Margin="0,18,0,0"
+                                Command="{Binding CheckoutCommand}" />
+                        <TextBlock Text="Demo: ingen riktig betalning genomförs." Style="{StaticResource Muted}" FontSize="11"
+                                   HorizontalAlignment="Center" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

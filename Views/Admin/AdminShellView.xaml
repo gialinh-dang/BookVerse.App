@@ -8,13 +8,15 @@
              Background="{StaticResource IvoryBrush}">
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ============ Sidomeny ============ -->
-        <Border Background="{StaticResource ForestBrush}">
-            <DockPanel LastChildFill="False">
+        <!-- ============ Sidomeny (smalare i ett litet fönster, punkt 10) ============ -->
+        <Border Background="{StaticResource ForestBrush}"
+                Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|240|200'}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <DockPanel LastChildFill="False" MinHeight="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
                 <StackPanel DockPanel.Dock="Top" Margin="26,28,20,26">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE82D;" FontFamily="Segoe MDL2 Assets" FontSize="32" Foreground="{StaticResource BrassBrush}" VerticalAlignment="Center" />
@@ -78,6 +80,7 @@
                     <TextBlock Text="Entity Framework Core 10" FontSize="11" Foreground="#9FB3A6" Margin="0,2,0,0" />
                 </StackPanel>
             </DockPanel>
+            </ScrollViewer>
         </Border>
 
         <!-- ============ Innehåll ============ -->

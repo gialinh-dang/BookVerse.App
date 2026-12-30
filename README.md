@@ -1,124 +1,103 @@
-# BookVerse — The Heritage Library
+# BookVerse
 
-En WPF-app (.NET 10, MVVM) för bokhandelskedjan **BookVerse**, byggd med **Entity Framework Core 10** mot databasen `BookVerseDB` från Labb 1.
+Labb 2 i kursen Databaser, förslag 1: en app för en bokhandel. Appen är byggd i WPF (.NET 10) med Entity Framework Core och använder databasen BookVerseDB från Labb 1.
 
-Labb 2 i kursen *Databaser*. Förslag 1: app för administration av en bokhandel. Appen uppfyller G- och VG-kraven. Utöver förslaget har den en kundbutik som använder resten av databasen: kunder, ordrar, betalningar och leveranser.
+Utöver det som förslaget kräver finns också en kundbutik. Den använder mer av databasen, alltså kunder, ordrar, betalningar och leveranser, och inte bara lagret.
 
-Appen har två delar. Man växlar mellan dem med länken **Personal & administration** i butikens toppmeny och med **Till bokhandeln** i administrationens sidomeny.
+## Vad appen gör
 
----
+Appen har två delar: en butik för kunder och en administrationsdel för personalen.
 
-## Del 1 – Kundbutik
+### Butiken
 
-| Sida | Innehåll | Tabeller |
-|---|---|---|
-| **1. Startsida** | Hero, utvalda nyheter i lager, kategorier, populära författare, om BookVerse och butikerna | Böcker, Kategorier, Författare, Butiker, LagerSaldo |
-| **2. Boksamling** | Alla böcker som kort. Sök på titel, författare eller ISBN. Filtrera på språk, kategori, pris och "bara i lager". Sortera. | Böcker, BokFörfattare, Kategorier, LagerSaldo |
-| **3. Bokdetaljer** | Beskrivning, förlag, antal sidor, format, utgivningsdatum, författare och lagerstatus per butik. Lägg i varukorgen. | Böcker, Förlag, Kategorier, Författare, LagerSaldo, Butiker |
-| **4. Varukorg** | Antal, totalsumma, val av butik (appen visar vilka butiker som har allt i lager), adress, transportör och betalning. Beställningen sparas i **en transaktion**. | Ordrar, OrderDetaljer, Betalningar, Leveranser, LagerSaldo |
-| **5. Mitt konto** | Logga in med e-post eller skapa konto, redigera uppgifter, köphistorik, betalningsstatus och orderspårning steg för steg | Kunder, Ordrar, Betalningar, Leveranser |
+När appen startar hamnar man på startsidan. Där finns nyheter som går att köpa, kategorier och några populära författare. Omslagen hämtas från Open Library via bokens ISBN, och länken sparas i databasen så att det bara behöver göras en gång.
 
-## Del 2 – Administration
+Varje butik (Göteborg, Malmö och Stockholm) har en egen sida med adress och kontaktuppgifter. Där ser man vilka böcker just den butiken har och hur många exemplar som finns. Man kan söka, filtrera och lägga böcker i varukorgen direkt därifrån.
 
-| Sida | Innehåll |
-|---|---|
-| **1. Översikt** | Försäljning, ordrar, kunder, lagervärde, senaste ordrar, butiker och böcker med lågt lager |
-| **2. Bokhantering** *(VG)* | Fliken **Titlar**: lägg till, redigera och ta bort titlar med all data (ISBN, titel, språk, format, pris, sidor, utgivningsdatum, förlag, kategori, beskrivning) och välj en eller flera befintliga författare. Fliken **Författare**: lägg till, redigera och ta bort författare. |
-| **3. Lager** *(G)* | Välj butik och se lagersaldot. Lägg till böcker ur sortimentet, justera med − / +, ta bort från butiken. **Flytta exemplar mellan butiker** med den lagrade proceduren `FlyttaBok`. |
-| **4. Ordrar** | Filtrera på status, typ och sökord. Se rader, betalning och leverans. Ändra orderstatus: Skickad ger spårningsnummer och datum, Avbruten lägger tillbaka böckerna i lager och återbetalar. |
-| **5. Kunder** | Lista, sök, lägg till, redigera och ta bort kunder. Kunder med ordrar skyddas. |
-| **6. Försäljningsrapport** | Intäkter per månad och butik, topplista, samt databasvyerna `FörsäljningPerKanal` och `TitlarPerFörfattare` |
+Under "Böcker" finns hela sortimentet. Man kan söka på titel, författare eller ISBN och filtrera på språk, kategori, pris och om boken finns i lager.
 
-### Hur kraven uppfylls
+Klickar man på en bok kommer man till en detaljsida. Där visas pris och köpknapp överst och under det en sammanfattning med ISBN, kategori, språk, format och lagerstatus. Längst ner ser man hur många exemplar som finns i varje butik.
 
-| Krav | Var |
-|---|---|
-| CRUD med EF Core | Lager (LagerSaldo), Bokhantering (Böcker, BokFörfattare, Författare), Kunder, Ordrar (skapas i kassan, uppdateras i admin) |
-| Minst 2 tabeller med relationer | 12 tabeller används, bland annat många-till-många Böcker ↔ Författare |
-| Lägga till böcker i butik ur befintligt sortiment (G) | Lager → "Lägg till i butiken" |
-| Nya titlar med befintliga författare, nya författare, redigera/ta bort (VG) | Bokhantering |
-| All databaskommunikation asynkron (VG) | Alla services använder `ToListAsync`, `FindAsync`, `SaveChangesAsync` och `ExecuteSqlInterpolatedAsync`. Kommandona körs via `AsyncRelayCommand`, och en laddningsindikator visas medan data hämtas. |
-| Kvalitet (VG) | Validering i alla formulär, bekräftelse före borttagning, transaktioner, begripliga felmeddelanden och en genomgående design |
+I varukorgen väljer man butik, adress, leveranssätt och betalning. Om något saknas visas en lista med vad som är fel innan beställningen skickas. Själva beställningen sparas i en transaktion. Ordern, orderraderna, betalningen och leveransen skapas och lagret minskas, och går något fel sparas ingenting.
 
----
+Under "Mitt konto" kan kunden logga in med sin e-post eller skapa ett nytt konto, ändra sina uppgifter och se gamla ordrar och hur leveransen går.
 
-## Kom igång
+Det finns en Tillbaka-knapp som går till förra sidan. Filter och sökningar ligger kvar när man går tillbaka.
 
-### 1. Krav
-- Windows med **.NET 10 SDK**
-- **Visual Studio 2022** (17.8 eller senare) med *.NET desktop development*
-- **SQL Server** och **SQL Server Management Studio (SSMS)**
-- *(Valfritt)* typsnittet *Cormorant Garamond* för rubrikerna. Utan det används Georgia.
+### Administrationen
 
-### 2. Återställ databasen
-Backupen ligger i `database/BookVerseDB.bak`.
+För att komma in i administrationen måste man logga in. Det görs med användarnamn eller anställnings-ID plus lösenord. Lösenorden sparas inte i klartext utan som en hash med salt. Det finns två roller:
 
-- **I SSMS:** högerklicka på *Databases* → **Restore Database…** → *Device* → välj `BookVerseDB.bak` → OK.
-- **Med skript:** öppna `database/restore-database.sql`, ändra sökvägen till `.bak`-filen och kör skriptet.
+- **Personal** kan se översikten, lagret, ordrarna och kunderna.
+- **Administratör** kan dessutom hantera böcker och författare och se försäljningsrapporten.
 
-> ⚠️ Backupen är gjord i SQL Server 2025 och kan inte återställas på en äldre version. Kör du en äldre version, använd `database/BookVerseDB-script.sql` (schema + data) i stället.
+Sidorna i administrationen:
 
-### 3. Connection string
-Den finns i `appsettings.json`:
-```json
-"BookVerseDB": "Server=localhost;Database=BookVerseDB;Trusted_Connection=True;TrustServerCertificate=True;"
-```
-Har du en namngiven instans, ändra `Server`, t.ex. till `localhost\\SQLEXPRESS`.
+- **Översikt:** försäljning, antal ordrar och kunder, de senaste ordrarna och böcker som håller på att ta slut.
+- **Lager:** välj en butik och se saldot. Här kan man lägga till böcker från sortimentet, ändra antal, ta bort böcker från butiken och flytta exemplar mellan butiker. Flytten görs med den lagrade proceduren `FlyttaBok` från Labb 1.
+- **Bokhantering:** lägga till, ändra och ta bort titlar och koppla dem till en eller flera författare. Här kan man också skapa, ändra och ta bort författare.
+- **Ordrar:** filtrera och ändra status på ordrar. Om en order avbryts läggs böckerna tillbaka i lagret.
+- **Kunder:** lägga till, ändra och ta bort kunder. Kunder som har ordrar går inte att ta bort.
+- **Försäljningsrapport:** försäljning per månad och butik, en topplista, och två av vyerna från Labb 1.
 
-### 4. Kör appen
-Öppna `BookVerse.App.slnx` i Visual Studio och tryck **F5**. Från terminalen fungerar `dotnet run`.
+## Kraven
 
----
+- **CRUD med EF Core:** finns i Lager, Bokhantering, Kunder och Ordrar.
+- **Relationer:** till exempel många-till-många mellan böcker och författare via BokFörfattare.
+- **Lägga till böcker i en butik från sortimentet (G):** görs på sidan Lager.
+- **Nya titlar med befintliga författare, nya författare, ändra och ta bort (VG):** görs i Bokhantering.
+- **Asynkron databaskommunikation (VG):** alla anrop till databasen är async (`ToListAsync`, `SaveChangesAsync` osv.) och körs via en `AsyncRelayCommand`, så att gränssnittet inte fryser.
 
-## Så testar du appen
+Formulären har validering, appen frågar innan något tas bort och transaktioner används där flera tabeller ändras samtidigt.
 
-**Kundbutik**
-1. Startsidan laddas. Klicka på en kategori eller en författare för att komma till en filtrerad boksamling.
-2. I **Böcker**: sök, filtrera och sortera. Klicka på ett omslag för att se bokdetaljerna och lagret per butik.
-3. Lägg några böcker i varukorgen och öppna **Varukorg**.
-4. Gå till **Mitt konto** och skapa ett konto (eller logga in med e-posten till en befintlig kund).
-5. Fyll i adressen och slutför beställningen. Ordern visas sedan under **Mitt konto**, med spårningssteg.
+## Så kör man appen
 
-**Administration** (länken *Personal & administration*)
-1. **Översikt**: den nya ordern syns under *Senaste ordrar*.
-2. **Ordrar**: välj ordern och ändra status till *Skickad* och sedan *Slutförd*. Gå tillbaka till butiken: spårningen har uppdaterats.
-3. **Lager**: välj butik, lägg till en bok, använd − / +, och flytta exemplar till en annan butik (FlyttaBok).
-4. **Bokhantering**: skapa en författare, skapa sedan en titel med den författaren, redigera titeln och ta bort den.
-5. **Kunder**: redigera en kund. Prova att ta bort en kund som har ordrar.
-6. **Försäljningsrapport**: diagram, topplista och de två databasvyerna.
+Det här behövs:
 
----
+- Visual Studio 2022 med .NET desktop development och .NET 10
+- SQL Server 2025 och SSMS
+- Internet första gången, för omslagen. Utan internet visas ett enkelt reservomslag.
 
-## Arkitektur
+1. **Återställ databasen** från `database/BookVerseDB.bak`. I SSMS: högerklicka på Databases → Restore Database → Device → välj filen. Det går också att använda `database/restore-database.sql` om man ändrar sökvägen i skriptet. Backupen är gjord i SQL Server 2025, så den går inte att återställa i en äldre version.
+2. **Kör `database/01-uppgradering.sql`** en gång. Skriptet lägger till kolumnen för omslag, skapar tabellen `Personalkonton` och ett konto för varje anställd.
+3. **Kolla connection stringen** i `appsettings.json`. Den pekar på `localhost`. Har man SQL Express får man ändra till `localhost\\SQLEXPRESS`.
+4. **Öppna `BookVerse.App.slnx`** och tryck F5.
 
-```
-BookVerse.App
-├── Data/          BookVerseContext (+ .Sales.cs) – mappning mot tabellerna, AppConfig
-├── Models/        Entiteter (Bok, Forfattare, Kund, Order, Betalning, Leverans …) och DbValues
-├── Services/      All databaslogik, async: Catalog, Customer, Order, Inventory, Book, Author, Report, Dashboard
-├── ViewModels/
-│   ├── Store/     Del 1: CustomerShell, Home, Collection, BookDetails, Cart, Account
-│   └── Admin/     Del 2: AdminShell, Dashboard, BookManagement, Books, Authors, Inventory, Orders, Customers, SalesReport
-├── Views/
-│   ├── Store/     XAML för Del 1
-│   └── Admin/     XAML för Del 2
-├── Commands/      RelayCommand, AsyncRelayCommand
-├── Converters/    Värdekonverterare
-└── Themes/        Heritage.xaml (färger och kontroller), Store.xaml (butikens stilar och bokkort)
-```
+Konton att testa med:
 
-- **Database first:** databasen fanns redan från Labb 1. Klasserna har namn utan å/ä/ö och mappas mot de riktiga tabell- och kolumnnamnen i `OnModelCreating`.
-- **Kortlivad DbContext:** varje operation skapar en ny context (`await using var db = new BookVerseContext();`).
-- **Transaktioner:** en beställning skapar order, rader, betalning och leverans och minskar lagret, allt i en transaktion. Statusändringar körs också i transaktion.
-- **Lagrad procedur och vyer:** `FlyttaBok` anropas med `ExecuteSqlInterpolatedAsync`. `FörsäljningPerKanal` och `TitlarPerFörfattare` läses med `Database.SqlQuery<T>`.
+- Administratör: `anna.lindqvist` (eller ID `1`), lösenord `Admin123!`
+- Personal: `ahmed.karimi` (eller ID `6`), lösenord `Personal123!`
 
-## Värden som måste matcha databasen
-`Models/DbValues.cs` och `Models/BookFormats.cs` innehåller de värden som CHECK-villkoren tillåter: format, orderstatus, betalningsmetod och -status, leveransstatus. Kontrollera dem vid behov:
-```sql
-SELECT name, definition FROM sys.check_constraints ORDER BY name;
-```
+Butikscheferna är administratörer och alla andra anställda har rollen Personal.
 
-## Kända begränsningar
-- Inloggning sker med e-post utan lösenord, eftersom tabellen `Kunder` saknar lösenordskolumn. Det är en demo, och ingen riktig betalning görs.
-- ISBN är primärnyckel och kan inte ändras efter att boken har skapats.
-- Böcker och kunder som förekommer i ordrar kan inte tas bort, så att orderhistoriken bevaras.
+## Testa
+
+Ett förslag på hur man kan gå igenom appen:
+
+1. Gå in på Göteborg, kryssa i "Bara böcker i lager" och lägg en bok i varukorgen.
+2. Öppna varukorgen och försök beställa utan att fylla i något. Då ska felen visas.
+3. Skapa ett konto under Mitt konto, fyll i adressen och slutför beställningen.
+4. Logga in i administrationen som `ahmed.karimi`. Bokhantering och rapporten ska inte synas.
+5. Logga ut och logga in som `anna.lindqvist`. Ändra status på den nya ordern till Skickad och kolla att spårningen ändras i butiken.
+6. Testa att flytta några exemplar mellan butiker under Lager.
+
+I `database/03-kontroll.sql` finns några frågor man kan köra i SSMS för att se att allt hamnade rätt i databasen. Till exempel kan man kolla att ordern finns i alla tabeller, att lagret minskade i rätt butik och att priset på orderraden inte ändras om bokens pris ändras.
+
+## Hur koden är uppdelad
+
+Appen följer MVVM:
+
+- `Models` – klasserna som motsvarar tabellerna
+- `Data` – `BookVerseContext`, där tabellerna mappas
+- `Services` – all kod som pratar med databasen
+- `ViewModels` och `Views` – uppdelade i `Store` (butiken) och `Admin`
+
+Eftersom databasen redan fanns används "database first". Klasserna har namn utan å, ä och ö, och i `OnModelCreating` kopplas de till de riktiga tabell- och kolumnnamnen. Varje metod i services skapar en egen `DbContext` med `await using`, så att den inte lever längre än den behöver.
+
+## Begränsningar
+
+- Kunderna loggar in bara med e-post, eftersom tabellen Kunder inte har någon lösenordskolumn. Personalen har lösenord. Ingen riktig betalning görs, det är bara en demo.
+- Omslagen kommer från Open Library, och ibland får en bok den engelska utgåvans omslag.
+- ISBN är primärnyckel, så den går inte att ändra efter att boken har skapats.
+- Böcker och kunder som finns med i ordrar går inte att ta bort, eftersom orderhistoriken annars skulle försvinna.
+- Det är en Windows-app. Fönstret anpassar sig när man gör det mindre, men appen går inte att köra på mobil.

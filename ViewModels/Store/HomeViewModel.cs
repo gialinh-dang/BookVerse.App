@@ -42,7 +42,7 @@ public class HomeViewModel : StorePageViewModel
         var butiker = await _lookup.GetButikerAsync();
 
         TotalTitlar = cards.Count;
-        Fill(Featured, cards.Where(c => c.FinnsILager).OrderByDescending(c => c.Utgiven).Take(8));
+        Fill(Featured, cards.Where(c => c.FinnsILager).OrderByDescending(c => c.Utgiven).Take(10));
         Fill(Categories, categories);
         Fill(Authors, authors);
         Fill(Butiker, butiker);

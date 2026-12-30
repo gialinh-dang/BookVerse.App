@@ -7,32 +7,41 @@
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <!-- Hero -->
-            <Border Background="{StaticResource ForestBrush}" Padding="64,52">
+            <!--
+                Introduktion (punkt 04): allt vänsterställt från samma kant – rubrik, text och knappar.
+                Tydlig skillnad mellan rubrik och brödtext, luftigt radavstånd och marginal mot kanten.
+            -->
+            <Border Background="{StaticResource ForestBrush}"
+                    Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|80,64,64,64|24,36,24,40'}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="440" />
+                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Text="THE HERITAGE LIBRARY" Style="{StaticResource Eyebrow}" />
-                        <TextBlock FontFamily="{StaticResource HeadingFont}" FontSize="60" Foreground="{StaticResource IvoryBrush}"
-                                   TextWrapping="Wrap" Margin="0,10,0,14" LineHeight="64">
-                            Din nästa berättelse<LineBreak />börjar här.
+
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="620">
+                        <TextBlock Text="THE HERITAGE LIBRARY" Style="{StaticResource Eyebrow}" FontSize="12" />
+                        <TextBlock FontFamily="{StaticResource HeadingFont}" Foreground="{StaticResource IvoryBrush}"
+                                   FontSize="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|58|40'}"
+                                   TextWrapping="Wrap" Margin="0,14,0,18" LineStackingStrategy="BlockLineHeight"
+                                   LineHeight="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|64|46'}">
+                            Din nästa berättelse börjar här.
                         </TextBlock>
-                        <TextBlock Foreground="#D6D0C2" FontSize="16" TextWrapping="Wrap" MaxWidth="540" LineHeight="24">
-                            Upptäck <Run Text="{Binding TotalTitlar, Mode=OneWay}" /> titlar bland tidlösa berättelser,
-                            omsorgsfullt utvalda böcker och tre bokhandlar i Sverige.
+                        <TextBlock Foreground="#E3DDCF" FontSize="17" TextWrapping="Wrap" LineHeight="28" Margin="0,0,0,30">
+                            Upptäck <Run Text="{Binding TotalTitlar, Mode=OneWay}" /> titlar – tidlösa klassiker, nya favoriter
+                            och omsorgsfullt utvalda böcker i våra tre bokhandlar.
                         </TextBlock>
-                        <StackPanel Orientation="Horizontal" Margin="0,28,0,0">
-                            <Button Content="Utforska samlingen  →" Style="{StaticResource PrimaryButton}" Padding="22,11" Command="{Binding BrowseCommand}" />
-                            <Button Content="Mina beställningar" Style="{StaticResource LightOutlineButton}" Padding="22,11" Margin="12,0,0,0"
+                        <WrapPanel>
+                            <Button Content="Utforska samlingen  →" Style="{StaticResource PrimaryButton}" Padding="24,12" Margin="0,0,12,10"
+                                    Command="{Binding BrowseCommand}" />
+                            <Button Content="Mina beställningar" Style="{StaticResource LightOutlineButton}" Padding="24,12" Margin="0,0,0,10"
                                     Command="{Binding Shell.NavigateCommand}" CommandParameter="Account" />
-                        </StackPanel>
+                        </WrapPanel>
                     </StackPanel>
 
-                    <!-- Dekorativ bokhylla -->
-                    <Grid Grid.Column="1" VerticalAlignment="Bottom" Height="250">
+                    <!-- Dekorativ bokhylla (döljs i ett smalt fönster) -->
+                    <Grid Grid.Column="1" Width="420" Margin="48,0,0,0" VerticalAlignment="Bottom" Height="250"
+                          Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|Visible|Collapsed'}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Center">
                             <Border Width="34" Height="190" Background="#703F47" Margin="2,0" CornerRadius="2" />
                             <Border Width="28" Height="160" Background="{StaticResource BrassBrush}" Margin="2,0" CornerRadius="2" />
@@ -49,31 +58,22 @@
                 </Grid>
             </Border>
 
-            <!-- Fördelar -->
-            <Border Background="#FFFDF7" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="64,20">
-                <UniformGrid Rows="1" Columns="4">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE707;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                        <StackPanel><TextBlock Text="Tre bokhandlar" FontWeight="SemiBold" /><TextBlock Text="Göteborg, Stockholm, Malmö" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                        <StackPanel><TextBlock Text="Lager i realtid" FontWeight="SemiBold" /><TextBlock Text="Se saldot i varje butik" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                        <StackPanel><TextBlock Text="Trygg betalning" FontWeight="SemiBold" /><TextBlock Text="Kort, Swish eller Klarna" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE806;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="{StaticResource MossBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                        <StackPanel><TextBlock Text="Spåra din order" FontWeight="SemiBold" /><TextBlock Text="Följ leveransen under Mitt konto" Style="{StaticResource Muted}" FontSize="12" /></StackPanel>
-                    </StackPanel>
-                </UniformGrid>
-            </Border>
+            <!-- Punkt 05: raden "Tre bokhandlar / Lager i realtid / Trygg betalning / Spåra din order" är borttagen. -->
 
-            <StackPanel Margin="64,36,64,44">
+            <StackPanel Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|80,40,64,44|20,28,4,32'}">
+                <!-- Utvalda böcker -->
+                <DockPanel Margin="0,0,0,16">
+                    <Button DockPanel.Dock="Right" Content="Visa alla böcker  →" Style="{StaticResource LinkButton}" Command="{Binding BrowseCommand}" VerticalAlignment="Bottom" />
+                    <StackPanel>
+                        <TextBlock Text="NYHETER" Style="{StaticResource Eyebrow}" />
+                        <TextBlock Text="Nyheter i lager" Style="{StaticResource PageTitle}" FontSize="32" />
+                        <TextBlock Text="De senast utgivna titlarna som går att köpa just nu." Style="{StaticResource Muted}" />
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource BookCardTemplate}" ItemsPanel="{StaticResource BookGridPanel}" />
+
                 <!-- Kategorier -->
-                <TextBlock Text="UTFORSKA" Style="{StaticResource Eyebrow}" />
+                <TextBlock Text="UTFORSKA" Style="{StaticResource Eyebrow}" Margin="0,28,0,0" />
                 <TextBlock Text="Handla efter kategori" Style="{StaticResource PageTitle}" FontSize="32" />
                 <TextBlock Text="Hitta din nästa favorit i våra noga utvalda samlingar." Style="{StaticResource Muted}" Margin="0,0,0,16" />
                 <ItemsControl ItemsSource="{Binding Categories}" ItemsPanel="{StaticResource WrapPanelTemplate}">
@@ -96,17 +96,6 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <!-- Utvalda böcker -->
-                <DockPanel Margin="0,28,0,16">
-                    <Button DockPanel.Dock="Right" Content="Visa alla böcker  →" Style="{StaticResource LinkButton}" Command="{Binding BrowseCommand}" VerticalAlignment="Bottom" />
-                    <StackPanel>
-                        <TextBlock Text="NYHETER" Style="{StaticResource Eyebrow}" />
-                        <TextBlock Text="Nyheter i lager" Style="{StaticResource PageTitle}" FontSize="32" />
-                        <TextBlock Text="De senast utgivna titlarna som går att köpa just nu." Style="{StaticResource Muted}" />
-                    </StackPanel>
-                </DockPanel>
-                <ItemsControl ItemsSource="{Binding Featured}" ItemTemplate="{StaticResource BookCardTemplate}" ItemsPanel="{StaticResource BookGridPanel}" />
-
                 <!-- Författare -->
                 <TextBlock Text="FÖRFATTARE" Style="{StaticResource Eyebrow}" Margin="0,28,0,0" />
                 <TextBlock Text="Populära författare" Style="{StaticResource PageTitle}" FontSize="32" Margin="0,0,0,12" />
@@ -128,23 +117,30 @@
                 </ItemsControl>
 
                 <!-- Om BookVerse och butikerna -->
-                <Border Style="{StaticResource Card}" Margin="0,28,0,0" Padding="32" Background="#FFFDF7">
+                <Border Style="{StaticResource Card}" Margin="0,28,16,0" Padding="32" Background="#FFFDF7">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="3*" />
                             <ColumnDefinition Width="40" />
                             <ColumnDefinition Width="2*" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <StackPanel Grid.ColumnSpan="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|1|3'}">
                             <TextBlock Text="OM BOOKVERSE" Style="{StaticResource Eyebrow}" />
                             <TextBlock Text="En bokhandel för alla som älskar berättelser" Style="{StaticResource SectionTitle}" FontSize="28" Margin="0,6,0,10" TextWrapping="Wrap" />
-                            <TextBlock Style="{StaticResource Muted}" FontSize="14" LineHeight="23">
+                            <TextBlock Style="{StaticResource Muted}" FontSize="14" LineHeight="23" TextWrapping="Wrap">
                                 BookVerse är en svensk bokhandelskedja med tre butiker och en webbutik. Vi samlar
                                 skönlitteratur, barnböcker och facklitteratur på flera språk – och du ser alltid
                                 direkt hur många exemplar som finns i varje butik innan du beställer.
                             </TextBlock>
                         </StackPanel>
-                        <StackPanel Grid.Column="2">
+                        <StackPanel Grid.Column="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|2|0'}"
+                                    Grid.Row="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|0|1'}"
+                                    Grid.ColumnSpan="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|1|3'}"
+                                    Margin="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|0|0,24,0,0'}">
                             <TextBlock Text="Våra bokhandlar" Style="{StaticResource SectionTitle}" FontSize="22" />
                             <ItemsControl ItemsSource="{Binding Butiker}">
                                 <ItemsControl.ItemTemplate>

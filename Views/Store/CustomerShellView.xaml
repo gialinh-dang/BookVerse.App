@@ -170,11 +170,7 @@
         <!-- Sidfot med statusmeddelande -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource ForestBrush}"
                 Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,9|16,9'}">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="En bokhandel i tre städer · BookVerseDB" FontSize="12" Foreground="#9FB3A6"
-                           Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='760|Visible|Collapsed'}" />
-                <TextBlock FontSize="12" Foreground="{StaticResource IvoryBrush}" Text="{Binding CurrentPage.StatusMessage}" TextTrimming="CharacterEllipsis" />
-            </DockPanel>
+          
         </Border>
 
         <ContentControl Content="{Binding CurrentPage}" Focusable="False" />

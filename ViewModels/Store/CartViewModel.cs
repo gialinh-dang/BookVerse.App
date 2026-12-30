@@ -69,7 +69,8 @@ public class CartViewModel : StorePageViewModel
         var lines = Shell.Cart.Items.Select(i => new CheckoutLine(i.Isbn, i.Antal)).ToList();
         var kan = lines.Count == 0 ? new List<int>() : await _orders.GetStoresThatCanDeliverAsync(lines);
 
-        var previousId = SelectedStore?.Butik.Id;
+        // Förval: tidigare val, annars butiken från stadssidan där boken lades i varukorgen (punkt 02).
+        var previousId = SelectedStore?.Butik.Id ?? Shell.PreferredButikId;
         Stores.Clear();
         foreach (var b in butiker.OrderByDescending(b => kan.Contains(b.Id)).ThenBy(b => b.Butiksnamn))
             Stores.Add(new StoreChoice(b, kan.Contains(b.Id)));
@@ -105,7 +106,12 @@ public class CartViewModel : StorePageViewModel
         else if (Adress.Trim().Length > 200) Errors.Add("Adressen får vara högst 200 tecken.");
         if (!PostnummerRegex.IsMatch(postnr)) Errors.Add("Postnummer måste vara 5 siffror.");
         if (string.IsNullOrWhiteSpace(Stad)) Errors.Add("Ange stad.");
-        if (Errors.Count > 0) return;
+        if (Errors.Count > 0)
+        {
+            // Punkt 08: felen visas direkt ovanför knappen och sammanfattas i statusraden.
+            ShowStatus($"Beställningen kunde inte skickas – {Errors.Count} uppgift(er) saknas eller är fel.");
+            return;
+        }
 
         var input = new CheckoutInput(
             Shell.CurrentCustomer!.Id, SelectedStore!.Butik.Id,

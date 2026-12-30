@@ -29,23 +29,144 @@
         </Setter>
     </Style>
 
-    <!-- Menyknapp i butikens mörkgröna toppmeny -->
+    <!--
+        Menyknapp i butikens toppmeny (punkt 03): större text, mjuk hover och markering av aktiv sida.
+        Aktiv sida: sätt Tag="Active" (görs med ActiveTag-konvertern i CustomerShellView).
+    -->
     <Style x:Key="TopNavButton" TargetType="Button">
         <Setter Property="Foreground" Value="#E3DDCF" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontSize" Value="16" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Padding" Value="10,8" />
+        <Setter Property="Padding" Value="14,10" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
-                            BorderBrush="Transparent" BorderThickness="0,0,0,1">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="4"
+                            BorderBrush="Transparent" BorderThickness="0,0,0,2">
                         <ContentPresenter VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#14FFFFFF" />
+                            <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Active">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BrassBrush}" />
                             <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Stadsknapp i den övre raden (punkt 02 och 03) -->
+    <Style x:Key="CityNavButton" TargetType="Button">
+        <Setter Property="Foreground" Value="#D8D2C4" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="14"
+                            BorderBrush="Transparent" BorderThickness="1">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#80C1A36D" />
+                            <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Active">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrassBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Rad i den hopfällda menyn på små skärmar (punkt 10) -->
+    <Style x:Key="MenuRowButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource IvoryBrush}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" Padding="18,11">
+                        <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource NavHoverBrush}" />
+                            <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+                        </Trigger>
+                        <Trigger Property="Tag" Value="Active">
+                            <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tillbaka-knapp: samma plats, färg och storlek på alla undersidor (punkt 11) -->
+    <Style x:Key="BackButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource ForestBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd" Background="Transparent" Padding="10,6" CornerRadius="4"
+                            BorderBrush="{StaticResource LineBrush}" BorderThickness="1">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,2,8,0" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource BrassSoftBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tillbaka som enkel textlänk på mörk bakgrund (stadssidornas sidhuvud), utan ram -->
+    <Style x:Key="BackLink" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource BrassBrush}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <TextBlock x:Name="Arrow" Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="0,2,8,0" />
+                        <TextBlock x:Name="Label" Text="{TemplateBinding Content}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource IvoryBrush}" />
+                            <Setter TargetName="Label" Property="TextDecorations" Value="Underline" />
+                            <Setter TargetName="Arrow" Property="Margin" Value="0,2,11,0" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

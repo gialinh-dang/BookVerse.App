@@ -17,6 +17,7 @@
         <!-- Del 1: Kundbutik -->
         <DataTemplate DataType="{x:Type vm:HomeViewModel}"><views:HomeView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CollectionViewModel}"><views:CollectionView /></DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CityViewModel}"><views:CityView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:BookDetailsViewModel}"><views:BookDetailsView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:CartViewModel}"><views:CartView /></DataTemplate>
         <DataTemplate DataType="{x:Type vm:AccountViewModel}"><views:AccountView /></DataTemplate>

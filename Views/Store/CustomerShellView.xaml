@@ -6,45 +6,82 @@
              xmlns:vm="clr-namespace:BookVerse.App.ViewModels"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:CustomerShellViewModel}">
     <DockPanel>
-        <!-- Övre rad: städer + länk till personalens del -->
-        <Border DockPanel.Dock="Top" Background="#10281E" Padding="40,6">
+        <!-- ===== Övre rad: städer (punkt 02) + personalens inloggning (punkt 01) ===== -->
+        <Border DockPanel.Dock="Top" Background="#10281E" MinHeight="46"
+                Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,6|16,6'}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Content="Personal &amp; administration  →" Style="{StaticResource LinkButton}"
-                        Foreground="{StaticResource BrassBrush}" FontSize="12" Command="{Binding OpenAdminCommand}" />
-                <TextBlock Text="Göteborg · Stockholm · Malmö" FontSize="12" Foreground="#C9C3B5" VerticalAlignment="Center" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource CityNavButton}" Command="{Binding OpenAdminCommand}"
+                        Foreground="{StaticResource BrassBrush}" ToolTip="Inloggning för personal">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,2,8,0" />
+                        <TextBlock Text="Personal &amp; administration" />
+                    </StackPanel>
+                </Button>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="VÅRA BUTIKER" FontSize="11" FontWeight="SemiBold" Foreground="#8FA597" VerticalAlignment="Center" Margin="0,0,10,0"
+                               Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='700|Visible|Collapsed'}" />
+                    <ItemsControl ItemsSource="{Binding Cities}" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Content="{Binding}" Style="{StaticResource CityNavButton}"
+                                        Command="{Binding DataContext.OpenCityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Button.Tag>
+                                        <MultiBinding Converter="{StaticResource ActiveTagMulti}" ConverterParameter="City:">
+                                            <Binding Path="DataContext.ActivePage" RelativeSource="{RelativeSource AncestorType=UserControl}" />
+                                            <Binding />
+                                        </MultiBinding>
+                                    </Button.Tag>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
             </DockPanel>
         </Border>
 
-        <!-- Toppmeny -->
-        <Border DockPanel.Dock="Top" Background="{StaticResource ForestBrush}" Padding="40,14">
+        <!-- ===== Toppmeny (punkt 03): högre, större text, hover och markerad aktiv sida ===== -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource ForestBrush}" MinHeight="84"
+                Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,14|16,10'}">
             <DockPanel>
-                <Button DockPanel.Dock="Left" Style="{StaticResource CardButton}" Command="{Binding NavigateCommand}" CommandParameter="Home">
+                <!-- Logotyp -->
+                <Button DockPanel.Dock="Left" Style="{StaticResource CardButton}" Command="{Binding NavigateCommand}" CommandParameter="Home"
+                        VerticalAlignment="Center" ToolTip="Till startsidan">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE82D;" FontFamily="Segoe MDL2 Assets" FontSize="34" Foreground="{StaticResource BrassBrush}" VerticalAlignment="Center" />
                         <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="BookVerse" FontFamily="{StaticResource HeadingFont}" FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource IvoryBrush}" />
+                            <TextBlock Text="BookVerse" FontFamily="{StaticResource HeadingFont}" FontSize="30" FontWeight="SemiBold" Foreground="{StaticResource IvoryBrush}" />
                             <TextBlock Text="THE HERITAGE LIBRARY" FontSize="9" FontWeight="SemiBold" Foreground="{StaticResource BrassBrush}" Margin="1,-2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </Button>
 
+                <!-- Höger: sök, konto, varukorg och (på små skärmar) menyknapp -->
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBox Style="{StaticResource SearchBox}" Tag="Sök titel, författare, ISBN…" Width="250"
+                    <TextBox Style="{StaticResource SearchBox}" Tag="Sök titel, författare, ISBN…"
+                             Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1300|260|170'}"
+                             Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='760|Visible|Collapsed'}"
                              Background="#204437" Foreground="White" BorderBrush="#6B806B"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Enter" Command="{Binding SearchCommand}" />
                         </TextBox.InputBindings>
                     </TextBox>
-                    <Button Style="{StaticResource TopNavButton}" Margin="18,0,0,0" Command="{Binding NavigateCommand}" CommandParameter="Account" ToolTip="Mitt konto">
+                    <Button Style="{StaticResource TopNavButton}" Margin="12,0,0,0" Command="{Binding NavigateCommand}" CommandParameter="Account" ToolTip="Mitt konto"
+                            Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Account}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" Margin="0,2,8,0" />
+                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" Margin="0,3,8,0" />
                             <TextBlock Text="{Binding AccountLabel}" />
                         </StackPanel>
                     </Button>
-                    <Button Style="{StaticResource TopNavButton}" Margin="8,0,0,0" Command="{Binding NavigateCommand}" CommandParameter="Cart" ToolTip="Varukorg">
+                    <Button Style="{StaticResource TopNavButton}" Margin="4,0,0,0" Command="{Binding NavigateCommand}" CommandParameter="Cart" ToolTip="Varukorg"
+                            Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Cart}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" Margin="0,2,8,0" />
+                            <TextBlock Text="&#xE7BF;" FontFamily="Segoe MDL2 Assets" Margin="0,3,8,0" />
                             <TextBlock Text="Varukorg" />
                             <Border Background="{StaticResource BrassBrush}" CornerRadius="9" MinWidth="20" Padding="6,0" Margin="8,0,0,0"
                                     Visibility="{Binding Cart.Count, Converter={StaticResource CountToVisibility}}">
@@ -52,12 +89,67 @@
                             </Border>
                         </StackPanel>
                     </Button>
+
+                    <!-- Hopfälld meny (punkt 10) – visas bara när fönstret är smalt -->
+                    <ToggleButton x:Name="MenuToggle" Margin="8,0,0,0" Width="44" Height="40" Cursor="Hand" ToolTip="Meny"
+                                  Foreground="{StaticResource IvoryBrush}"
+                                  Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|Collapsed|Visible'}">
+                        <ToggleButton.Template>
+                            <ControlTemplate TargetType="ToggleButton">
+                                <Border x:Name="Bd" Background="Transparent" BorderBrush="#6B806B" BorderThickness="1" CornerRadius="4">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource BrassBrush}" />
+                                    </Trigger>
+                                    <Trigger Property="IsChecked" Value="True">
+                                        <Setter TargetName="Bd" Property="Background" Value="{StaticResource MossBrush}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </ToggleButton.Template>
+                        <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="16" />
+                    </ToggleButton>
+                    <Popup IsOpen="{Binding IsChecked, ElementName=MenuToggle}" PlacementTarget="{Binding ElementName=MenuToggle}"
+                           Placement="Bottom" StaysOpen="False" AllowsTransparency="True" HorizontalOffset="-200"
+                           Closed="MenuPopup_Closed">
+                        <Border Background="{StaticResource ForestBrush}" BorderBrush="{StaticResource BrassBrush}" BorderThickness="1"
+                                CornerRadius="6" Width="244" Padding="0,8" Margin="0,6,0,0" ButtonBase.Click="MenuPopup_Click">
+                            <StackPanel>
+                                <Button Content="Startsida" Style="{StaticResource MenuRowButton}" Command="{Binding NavigateCommand}" CommandParameter="Home"
+                                        Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Home}" />
+                                <Button Content="Böcker" Style="{StaticResource MenuRowButton}" Command="{Binding NavigateCommand}" CommandParameter="Collection"
+                                        Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Collection}" />
+                                <Button Content="Mina beställningar" Style="{StaticResource MenuRowButton}" Command="{Binding NavigateCommand}" CommandParameter="Account"
+                                        Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Account}" />
+                                <Border Height="1" Background="{StaticResource MossBrush}" Margin="18,6" />
+                                <!-- Tag = skalets ViewModel, så att raderna når OpenCityCommand inuti popupen -->
+                                <ItemsControl ItemsSource="{Binding Cities}" Tag="{Binding}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource MenuRowButton}"
+                                                    Command="{Binding Tag.OpenCityCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <TextBlock><Run Text="BookVerse " /><Run Text="{Binding Mode=OneWay}" /></TextBlock>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
                 </StackPanel>
 
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Button Content="Startsida" Style="{StaticResource TopNavButton}" Margin="8,0" Command="{Binding NavigateCommand}" CommandParameter="Home" />
-                    <Button Content="Böcker" Style="{StaticResource TopNavButton}" Margin="8,0" Command="{Binding NavigateCommand}" CommandParameter="Collection" />
-                    <Button Content="Mina beställningar" Style="{StaticResource TopNavButton}" Margin="8,0" Command="{Binding NavigateCommand}" CommandParameter="Account" />
+                <!-- Mitten: huvudmenyn (döljs i ett smalt fönster och finns då i menyknappen) -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center"
+                            Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='1100|Visible|Collapsed'}">
+                    <Button Content="Startsida" Style="{StaticResource TopNavButton}" Margin="6,0" Command="{Binding NavigateCommand}" CommandParameter="Home"
+                            Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Home}" />
+                    <Button Content="Böcker" Style="{StaticResource TopNavButton}" Margin="6,0" Command="{Binding NavigateCommand}" CommandParameter="Collection"
+                            Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Collection}" />
+                    <Button Content="Mina beställningar" Style="{StaticResource TopNavButton}" Margin="6,0" Command="{Binding NavigateCommand}" CommandParameter="Account"
+                            Tag="{Binding ActivePage, Converter={StaticResource ActiveTag}, ConverterParameter=Account}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -67,11 +159,21 @@
                      Foreground="{StaticResource BrassBrush}"
                      Visibility="{Binding CurrentPage.IsBusy, Converter={StaticResource BoolToVisibility}}" />
 
+        <!-- ===== Tillbaka (punkt 11): samma plats på alla undersidor ===== -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource PaperBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1"
+                Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,8|16,8'}"
+                Visibility="{Binding ShowBackBar, Converter={StaticResource BoolToVisibility}}">
+            <Button Content="Tillbaka" Style="{StaticResource BackButton}" HorizontalAlignment="Left"
+                    Command="{Binding BackCommand}" ToolTip="Gå tillbaka till föregående sida" />
+        </Border>
+
         <!-- Sidfot med statusmeddelande -->
-        <Border DockPanel.Dock="Bottom" Background="{StaticResource ForestBrush}" Padding="40,9">
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource ForestBrush}"
+                Padding="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='900|48,9|16,9'}">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="En bokhandel i tre städer · BookVerseDB" FontSize="12" Foreground="#9FB3A6" />
-                <TextBlock FontSize="12" Foreground="{StaticResource IvoryBrush}" Text="{Binding CurrentPage.StatusMessage}" />
+                <TextBlock DockPanel.Dock="Right" Text="En bokhandel i tre städer · BookVerseDB" FontSize="12" Foreground="#9FB3A6"
+                           Visibility="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource Breakpoint}, ConverterParameter='760|Visible|Collapsed'}" />
+                <TextBlock FontSize="12" Foreground="{StaticResource IvoryBrush}" Text="{Binding CurrentPage.StatusMessage}" TextTrimming="CharacterEllipsis" />
             </DockPanel>
         </Border>
 

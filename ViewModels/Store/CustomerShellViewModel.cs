@@ -59,8 +59,11 @@ public class CustomerShellViewModel : ObservableObject
     /// <summary>Punkt 11: finns det en föregående sida att gå tillbaka till?</summary>
     public bool CanGoBack => _history.Count > 0;
 
-    /// <summary>Den separata Tillbaka-raden visas inte på stadssidorna – där ligger länken i sidhuvudet.</summary>
-    public bool ShowBackBar => CanGoBack && CurrentPage is not CityViewModel;
+    /// <summary>
+    /// Den separata Tillbaka-raden visas inte på startsidan eller stadssidorna
+    /// (på stadssidorna ligger länken i sidhuvudet i stället).
+    /// </summary>
+    public bool ShowBackBar => CanGoBack && CurrentPage is not (HomeViewModel or CityViewModel);
 
     public Kund? CurrentCustomer
     {

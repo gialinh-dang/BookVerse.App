@@ -62,7 +62,7 @@
             <Grid Grid.Column="2">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <ItemsControl ItemsSource="{Binding BooksView}" ItemTemplate="{StaticResource BookCardTemplate}"
-                                  ItemsPanel="{StaticResource WrapPanelTemplate}" Margin="0,0,0,24" />
+                                  ItemsPanel="{StaticResource BookGridPanel}" Margin="0,0,0,24" />
                 </ScrollViewer>
                 <TextBlock Text="Inga böcker matchar din sökning. Prova att rensa filtren."
                            Style="{StaticResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center"

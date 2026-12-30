@@ -16,6 +16,9 @@ public class Bok
     public string Format { get; set; } = string.Empty;
     public string? Beskrivning { get; set; }
 
+    /// <summary>Länk till bokomslaget. null = inte sökt ännu, tom sträng = inget omslag hittades.</summary>
+    public string? CoverImageUrl { get; set; }
+
     public Forlag? Forlag { get; set; }
     public Kategori? Kategori { get; set; }
 

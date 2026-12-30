@@ -49,6 +49,7 @@ public partial class BookVerseContext : DbContext
             e.Property(b => b.KategoriId).HasColumnName("KategoriID");
             e.Property(b => b.Format).HasMaxLength(30);
             e.Property(b => b.Beskrivning).HasMaxLength(2000);
+            e.Property(b => b.CoverImageUrl).HasMaxLength(500);
 
             e.HasOne(b => b.Forlag)
                 .WithMany(f => f.Bocker)

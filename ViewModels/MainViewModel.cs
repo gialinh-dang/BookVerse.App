@@ -36,7 +36,14 @@ public class MainViewModel : ObservableObject
         _currentShell = Store; // appen startar i butiken
     }
 
-    public Task InitializeAsync() => Store.CurrentPage.LoadAsync();
+    public async Task InitializeAsync()
+    {
+        await Store.CurrentPage.LoadAsync();
+
+        // Punkt 06: hämta saknade bokomslag i bakgrunden och visa dem när de är klara.
+        var hittade = await new CoverService().FillMissingCoversAsync();
+        if (hittade > 0) await Store.CurrentPage.LoadAsync();
+    }
 
     /// <summary>"Personal &amp; administration": inloggning först om ingen är inloggad.</summary>
     public void ShowAdmin()

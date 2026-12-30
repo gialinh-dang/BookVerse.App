@@ -2,8 +2,10 @@ namespace BookVerse.App.Models;
 
 /// <summary>Ett bokkort i kundbutiken (projektion, inte en tabell).</summary>
 public record BookCard(string Isbn, string Titel, string Forfattare, string Kategori, string Sprak,
-                       string Format, decimal Pris, int ILager, DateOnly Utgiven)
+                       string Format, decimal Pris, int ILager, DateOnly Utgiven, string? CoverImageUrl = null)
 {
+    /// <summary>Riktigt omslag om det finns, annars null – då visas det tecknade reservomslaget.</summary>
+    public string? Cover => string.IsNullOrWhiteSpace(CoverImageUrl) ? null : CoverImageUrl;
     public string Omslag => CoverPalette.For(Isbn);
     public string Ornament => CoverPalette.OrnamentFor(Isbn);
     public bool FinnsILager => ILager > 0;

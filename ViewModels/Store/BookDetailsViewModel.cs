@@ -6,7 +6,10 @@ using BookVerse.App.Services;
 
 namespace BookVerse.App.ViewModels;
 
-/// <summary>3. Bokdetaljer: information, förlag, sidor, författare och lagerstatus per butik.</summary>
+/// <summary>
+/// 3. Bokdetaljer: omslag, sammanfattning (punkt 07), förlag, sidor, författare och lagerstatus per butik.
+/// Tillbaka-knappen finns i skalet (punkt 11) och går till föregående sida.
+/// </summary>
 public class BookDetailsViewModel : StorePageViewModel
 {
     private readonly CatalogService _catalog = new();
@@ -30,6 +33,9 @@ public class BookDetailsViewModel : StorePageViewModel
             OnPropertyChanged(nameof(FinnsILager));
             OnPropertyChanged(nameof(Omslag));
             OnPropertyChanged(nameof(Ornament));
+            OnPropertyChanged(nameof(Cover));
+            OnPropertyChanged(nameof(Sammanfattning));
+            OnPropertyChanged(nameof(LagerBrush));
         }
     }
 
@@ -47,15 +53,24 @@ public class BookDetailsViewModel : StorePageViewModel
     public string Omslag => CoverPalette.For(Isbn);
     public string Ornament => CoverPalette.OrnamentFor(Isbn);
 
+    /// <summary>Riktigt omslag (punkt 06), annars null → reservomslaget syns.</summary>
+    public string? Cover => string.IsNullOrWhiteSpace(Book?.CoverImageUrl) ? null : Book!.CoverImageUrl;
+
+    /// <summary>Punkt 07: sammanfattningen kommer från kolumnen Böcker.Beskrivning.</summary>
+    public string Sammanfattning => string.IsNullOrWhiteSpace(Book?.Beskrivning)
+        ? "Det finns ingen sammanfattning för den här boken ännu."
+        : Book!.Beskrivning!;
+
+    /// <summary>Grön = i lager, guld = få kvar, röd = slut.</summary>
+    public string LagerBrush => TotalILager switch { 0 => "#9E3B2F", <= 3 => "#B07A1E", _ => "#3E6B4C" };
+
     public string QuantityText { get => _quantityText; set => SetProperty(ref _quantityText, value); }
 
     public ICommand AddThisToCartCommand { get; }
-    public ICommand BackCommand { get; }
 
     public BookDetailsViewModel(CustomerShellViewModel shell) : base(shell)
     {
         AddThisToCartCommand = new RelayCommand(AddThisToCart, () => FinnsILager);
-        BackCommand = new RelayCommand(() => Shell.Navigate("Collection"));
     }
 
     public override Task LoadAsync() => RunBusyAsync(async () =>
